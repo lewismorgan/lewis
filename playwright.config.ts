@@ -18,7 +18,7 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   /* Stop a badly broken run early enough that reporters still write results */
-  globalTimeout: process.env.CI ? 10 * 60_000 : 0,
+  globalTimeout: process.env.CI ? 5 * 60_000 : 0,
   /* Retry on CI only */
   retries: process.env.CI ? 2 : 0,
   /* Reporter to use. See https://playwright.dev/docs/test-reporters */
