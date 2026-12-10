@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
 
+import { getVisibleByTestId } from './utils'
 import { recordAnimations } from './utils/animations'
 
 test.describe('Main Content', () => {
@@ -126,7 +127,7 @@ test.describe('Repository Section', () => {
   test('should have a slow mode toggle', async ({ page }) => {
     await page.goto('/')
 
-    const container = page.getByTestId('slow-mode-container')
+    const container = getVisibleByTestId(page, 'slow-mode-container')
     const slowModeToggle = container.getByRole('switch', {
       name: 'Slow Mode',
       exact: true,
@@ -144,7 +145,7 @@ test.describe('Repository Section', () => {
   test('should enable slow mode when toggled', async ({ page }) => {
     await page.goto('/')
 
-    const container = page.getByTestId('slow-mode-container')
+    const container = getVisibleByTestId(page, 'slow-mode-container')
     const slowModeToggle = container.getByRole('switch', {
       name: 'Slow Mode',
       exact: true,
@@ -172,7 +173,7 @@ test.describe('Repository Section', () => {
     await expect(overviewLoadingText).toBeVisible()
 
     // Verify that the repository cards appeared
-    const gitCards = page.getByTestId('git-card')
+    const gitCards = getVisibleByTestId(page, 'git-card')
     await page.waitForLoadState('domcontentloaded')
     // Expect at least 1 card and at most 6 (the display count limit)
     await expect(gitCards.first()).toBeVisible()
@@ -188,7 +189,7 @@ test.describe('Repository Section', () => {
       await expect(card.getByTestId('git-card-commit')).toBeVisible()
     }
 
-    await expect(overviewLoadingText).not.toBeAttached()
+    await expect(overviewLoadingText).toHaveCount(0)
   })
 
   test('should display language badges with appropriate colors in light mode', async ({
@@ -214,11 +215,11 @@ test.describe('Repository Section', () => {
     await page.waitForTimeout(100)
 
     // Get the first repository card with language badges
-    const gitCards = page.getByTestId('git-card')
+    const gitCards = getVisibleByTestId(page, 'git-card')
     await expect(gitCards.first()).toBeVisible()
 
     // Check that language badges are visible
-    const langBadges = page.getByTestId('lang-badge')
+    const langBadges = getVisibleByTestId(page, 'lang-badge')
     await expect(langBadges.first()).toBeVisible()
 
     // Verify that the HTML element has light mode class
@@ -241,11 +242,11 @@ test.describe('Repository Section', () => {
     await page.waitForLoadState()
 
     // Get the first repository card with language badges
-    const gitCards = page.getByTestId('git-card')
+    const gitCards = getVisibleByTestId(page, 'git-card')
     await expect(gitCards.first()).toBeVisible()
 
     // Check that language badges are visible
-    const langBadges = page.getByTestId('lang-badge')
+    const langBadges = getVisibleByTestId(page, 'lang-badge')
     await expect(langBadges.first()).toBeVisible()
 
     // Verify that the HTML element has dark mode class
@@ -263,7 +264,7 @@ test.describe('Repository Section', () => {
     await expect(themeButton).toBeVisible()
 
     // Get language badges
-    const langBadges = page.getByTestId('lang-badge')
+    const langBadges = getVisibleByTestId(page, 'lang-badge')
     await expect(langBadges.first()).toBeVisible()
 
     // Verify badges are visible in initial theme
