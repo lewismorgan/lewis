@@ -21,7 +21,7 @@ permissions:
 
 env:
   CI: true
-  NODE_VERSION: '24.x'
+  NODE_VERSION: '26.x'
   PRODUCTION_URL: 'https://lewismorgan.dev'
 
 jobs:
