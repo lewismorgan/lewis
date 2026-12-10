@@ -1,3 +1,5 @@
+import { Suspense } from 'react'
+
 import { type Metadata } from 'next'
 
 import { Hero } from '~/components/client/hero'
@@ -97,13 +99,33 @@ const ContentSeperator = () => (
   <Separator className="mx-auto my-8 w-[95%] md:my-12" />
 )
 
+type SearchParams = Promise<Record<string, string | string[] | undefined>>
+
+// searchParams is only known at request time, so everything that depends on it
+// lives here, behind Suspense. The rest of the page is prerendered.
+const Repositories = async ({
+  searchParams,
+}: {
+  searchParams: SearchParams
+}) => {
+  const slowmode = (await searchParams).slowmode === 'true'
+
+  return (
+    <SlowModeContainer>
+      <RepositoryOverview
+        count={REPOSITORY_DISPLAY_COUNT}
+        slowMode={slowmode}
+      />
+    </SlowModeContainer>
+  )
+}
+
 export default async function HomePage({
   searchParams,
 }: {
-  searchParams: Promise<Record<string, string | string[] | undefined>>
+  searchParams: SearchParams
 }) {
   const git = await getMyGit()
-  const slowmode = (await searchParams).slowmode === 'true'
 
   return (
     <main className="flex w-full flex-col gap-4 px-4 pt-6 md:gap-6 md:px-6 md:pt-0">
@@ -145,12 +167,9 @@ export default async function HomePage({
           Repository data provided by the GitHub API.
         </span>
         <div className="flex w-full max-w-6xl flex-col space-y-4">
-          <SlowModeContainer>
-            <RepositoryOverview
-              count={REPOSITORY_DISPLAY_COUNT}
-              slowMode={slowmode}
-            />
-          </SlowModeContainer>
+          <Suspense fallback={<div className="min-h-48" />}>
+            <Repositories searchParams={searchParams} />
+          </Suspense>
           <div className="flex w-full justify-center px-2 text-center align-middle font-sans leading-relaxed font-light">
             <span className="mb-4">
               Visit my GitHub profile{' '}
@@ -168,5 +187,3 @@ export default async function HomePage({
     </main>
   )
 }
-
-export const revalidate = 3600 // revalidate at most every hour

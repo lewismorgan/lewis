@@ -1,6 +1,5 @@
 import type { Metadata } from 'next'
-
-export const revalidate = 604800 // 7 days in seconds
+import { cacheLife } from 'next/cache'
 
 export const metadata: Metadata = {
   title: '404 - Not Found',
@@ -16,13 +15,17 @@ const starWarsQuotes = [
   'I have a bad feeling about this.',
 ]
 
-// Select quote at module evaluation time for ISR
-const getRandomQuote = () =>
-  starWarsQuotes[Math.floor(Math.random() * starWarsQuotes.length)]
+// Cached so the page stays static, with a new quote each week
+async function getRandomQuote(): Promise<string | undefined> {
+  'use cache'
+  cacheLife('weeks')
 
-const selectedQuote = getRandomQuote()
+  return starWarsQuotes[Math.floor(Math.random() * starWarsQuotes.length)]
+}
 
-export default function NotFound() {
+export default async function NotFound() {
+  const selectedQuote = await getRandomQuote()
+
   return (
     <main className="mt-auto mb-auto flex h-full w-full flex-col items-center px-4 py-16 align-middle">
       <div className="flex max-w-2xl flex-col items-center gap-6 text-center">
