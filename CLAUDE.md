@@ -39,6 +39,7 @@ Single-page Next.js (App Router) site deployed on Vercel at lewismorgan.dev. The
 
 - Import via the `~/*` alias (→ `src/*`). File names are kebab-case.
 - Explicit return types on exported functions; type-only imports use inline `type`.
+- TypeScript is installed twice: `tsc` comes from `typescript-7`; the `typescript` package is the 6.x API (`@typescript/typescript6`) for typescript-eslint and Next. Collapse back to one once typescript-eslint supports TS 7.
 - Prefer server components; add `'use client'` only for hooks or browser APIs.
 
 ## Env & security
