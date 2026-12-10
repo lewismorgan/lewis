@@ -3,7 +3,7 @@ import { Suspense } from 'react'
 import { type Metadata } from 'next'
 
 import { Hero } from '~/components/client/hero'
-import { SlowModeContainer } from '~/components/client/repo-container'
+import { SlowModeToggle } from '~/components/client/repo-container'
 import { ThemeToggle } from '~/components/client/theme-toggle'
 import { LewisHovercard } from '~/components/git-hovercard'
 import { RepositoryOverview } from '~/components/server/repo-overview'
@@ -101,31 +101,15 @@ const ContentSeperator = () => (
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>
 
-// searchParams is only known at request time, so everything that depends on it
-// lives here, behind Suspense. The rest of the page is prerendered.
-const Repositories = async ({
-  searchParams,
-}: {
-  searchParams: SearchParams
-}) => {
-  const slowmode = (await searchParams).slowmode === 'true'
-
-  return (
-    <SlowModeContainer>
-      <RepositoryOverview
-        count={REPOSITORY_DISPLAY_COUNT}
-        slowMode={slowmode}
-      />
-    </SlowModeContainer>
-  )
-}
-
 export default async function HomePage({
   searchParams,
 }: {
   searchParams: SearchParams
 }) {
   const git = await getMyGit()
+  // Only known at request time. Passed down unawaited so that everything outside
+  // the Suspense boundaries, including the loading text, is prerendered.
+  const slowMode = searchParams.then(params => params.slowmode === 'true')
 
   return (
     <main className="flex w-full flex-col gap-4 px-4 pt-6 md:gap-6 md:px-6 md:pt-0">
@@ -167,9 +151,14 @@ export default async function HomePage({
           Repository data provided by the GitHub API.
         </span>
         <div className="flex w-full max-w-6xl flex-col space-y-4">
-          <Suspense fallback={<div className="min-h-48" />}>
-            <Repositories searchParams={searchParams} />
+          {/* useSearchParams needs its own boundary; the fallback holds its height */}
+          <Suspense fallback={<div className="h-6" />}>
+            <SlowModeToggle />
           </Suspense>
+          <RepositoryOverview
+            count={REPOSITORY_DISPLAY_COUNT}
+            slowMode={slowMode}
+          />
           <div className="flex w-full justify-center px-2 text-center align-middle font-sans leading-relaxed font-light">
             <span className="mb-4">
               Visit my GitHub profile{' '}

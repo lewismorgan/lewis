@@ -8,7 +8,7 @@ vi.mock('next/navigation', () => ({
   useSearchParams: () => new URLSearchParams(searchParams.value),
 }))
 
-describe('SlowModeContainer', () => {
+describe('SlowModeToggle', () => {
   beforeEach(() => {
     searchParams.value = 'slowmode=false'
   })
@@ -16,14 +16,10 @@ describe('SlowModeContainer', () => {
   it('renders label and associates with the switch', async () => {
     vi.resetModules()
 
-    const { SlowModeContainer } =
+    const { SlowModeToggle } =
       await import('~/components/client/repo-container')
 
-    render(
-      <SlowModeContainer>
-        <div data-testid="child" />
-      </SlowModeContainer>,
-    )
+    render(<SlowModeToggle />)
 
     // Label visible
     expect(screen.getByText(/Slow Mode/i)).toBeInTheDocument()
@@ -31,16 +27,13 @@ describe('SlowModeContainer', () => {
     // Switch is present and has accessible name from the label
     const switchEl = screen.getByRole('switch', { name: /Slow Mode/i })
     expect(switchEl).toBeInTheDocument()
-
-    // Child content renders
-    expect(screen.getByTestId('child')).toBeInTheDocument()
   })
 
   it('defaults to checked when slowmode=true and toggles to false on click', async () => {
     vi.resetModules()
     searchParams.value = 'slowmode=true'
 
-    const { SlowModeContainer } =
+    const { SlowModeToggle } =
       await import('~/components/client/repo-container')
 
     const user = userEvent.setup()
@@ -56,7 +49,7 @@ describe('SlowModeContainer', () => {
       writable: true,
     })
 
-    render(<SlowModeContainer>{null}</SlowModeContainer>)
+    render(<SlowModeToggle />)
 
     const switchEl = screen.getByRole('switch', { name: /Slow Mode/i })
 
@@ -70,7 +63,7 @@ describe('SlowModeContainer', () => {
   it('defaults to unchecked when slowmode=false and toggles to true on click', async () => {
     vi.resetModules()
 
-    const { SlowModeContainer } =
+    const { SlowModeToggle } =
       await import('~/components/client/repo-container')
 
     const user = userEvent.setup()
@@ -86,7 +79,7 @@ describe('SlowModeContainer', () => {
       writable: true,
     })
 
-    render(<SlowModeContainer>{null}</SlowModeContainer>)
+    render(<SlowModeToggle />)
 
     const switchEl = screen.getByRole('switch', { name: /Slow Mode/i })
 

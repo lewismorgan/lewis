@@ -7,11 +7,12 @@ import { getRepoLanguages, getRepositories } from '~/server'
 
 const RepositoryCards = async ({
   count,
-  slowMode,
+  slowMode: slowModePromise,
 }: {
   count: number
-  slowMode: boolean
+  slowMode: Promise<boolean>
 }) => {
+  const slowMode = await slowModePromise
   const repositoryData = await getRepositories(slowMode)
 
   const repositories = repositoryData.filter(repo => !repo.fork).slice(0, count)
@@ -39,7 +40,7 @@ export const RepositoryOverview = ({
   slowMode,
 }: {
   count: number
-  slowMode: boolean
+  slowMode: Promise<boolean>
 }) => {
   const repoLoadText = (
     <div

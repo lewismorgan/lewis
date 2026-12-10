@@ -28,7 +28,7 @@ Single-page Next.js (App Router) site deployed on Vercel at lewismorgan.dev. The
 
 ## Architecture
 
-- `src/app/page.tsx` — the whole site; async server component, prerendered with Cache Components; anything reading `searchParams` sits behind `<Suspense>`. `layout.tsx` wires fonts, `ThemeProvider` (next-themes), Vercel Analytics, footer.
+- `src/app/page.tsx` — the whole site; async server component, prerendered with Cache Components; anything reading `searchParams` sits behind `<Suspense>`, as low in the tree as possible so loading states stay in the static shell. `layout.tsx` wires fonts, `ThemeProvider` (next-themes), Vercel Analytics, footer.
 - `src/server/` — GitHub data. `octokit.ts` = raw GitHub API calls only; `index.ts` = shaping, caching (`use cache` + `cacheLife`; `use cache: remote` for request-time data), repo blacklist, slow-mode delays.
 - `src/app/api/git/*` — route handlers used by client components (repo list, README dialog).
 - `src/components/server/` server-only, `src/components/client/` `'use client'` only, `src/components/` shared, `src/components/ui/` shadcn primitives (generated; lint-ignored; don't hand-edit or add other UI libraries).
