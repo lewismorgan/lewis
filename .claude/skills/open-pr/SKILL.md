@@ -14,6 +14,7 @@ allowed-tools:
   - Bash(gh pr list *)
   - Bash(gh pr view *)
   - Bash(gh pr create *)
+  - Bash(gh pr edit *)
   - Bash(gh pr checks *)
   - Bash(gh stack link *)
   - Bash(gh run view *)
@@ -49,10 +50,11 @@ If an open PR's branch shares commits with yours but is not an ancestor (the par
 
 `git push -u origin <branch>`. If the push is rejected, stop and report it.
 
-If this branch already has an open PR, keep its title and description. Otherwise write the description to a temp file and run `gh pr create --base <base> --head <branch> --title <title> --body-file <file>`.
+If this branch already has an open PR, keep its title and description, except to add a missing `Fixes #<n>` line with `gh pr edit <number> --body-file <file>`. Otherwise write the description to a temp file and run `gh pr create --base <base> --head <branch> --title <title> --body-file <file>`.
 
 - **Title:** Conventional Commits, `type(scope): imperative summary`, 72 characters at most.
 - **Body:** based on `git log` and `git diff origin/<base>...HEAD`, so a stacked PR describes only its own layer. Sections: `## Changes`, `## Testing`, and `## Check before merging` only if there is a real risk or manual step. For a stacked PR, start with `Stacked on #<parent>.`
+- **Linked issues:** if the notes or commit messages say this PR fixes an issue, put `Fixes #<n>` on its own line, one per issue, so merging (squash included) closes it. The number must directly follow the keyword: `Fixes the bug (#12)` closes nothing. For an issue that is only related, write `Refs #<n>`.
 - **Testing:** list only what the notes or commit messages say was run. If they say nothing, write "Not run locally; see CI."
 - End the body with the attribution line from your instructions, if you have one.
 
