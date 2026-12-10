@@ -1,6 +1,7 @@
 import { Suspense } from 'react'
 
 import { type Metadata } from 'next'
+import Link from 'next/link'
 
 import { Hero } from '~/components/client/hero'
 import { SlowModeToggle } from '~/components/client/repo-container'
@@ -170,6 +171,15 @@ export default async function HomePage({
               </a>{' '}
               to check out the source code for all these projects and more.
             </span>
+          </div>
+          <div className="flex w-full justify-center px-2 text-center align-middle font-sans leading-relaxed font-light">
+            {/* Placeholder copy */}
+            <Link
+              href="/showcase"
+              className="font-extralight underline underline-offset-2"
+            >
+              Check out my showcase
+            </Link>
           </div>
         </div>
       </section>

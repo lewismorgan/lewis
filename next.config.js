@@ -10,6 +10,11 @@ const config = {
   agentRules: false,
   cacheComponents: true,
   partialPrefetching: true,
+  // The showcase markdown is read from disk, including for unknown slugs at
+  // request time
+  outputFileTracingIncludes: {
+    '/showcase/[[...slug]]': ['./showcase/**/*.md'],
+  },
   experimental: {
     agentUpgrade: false,
   },
