@@ -1,11 +1,13 @@
 import { expect, test } from '@playwright/test'
 
+import { getVisibleByTestId } from './utils'
+
 test.describe('Commit Card Display', () => {
   test('should display many repository cards', async ({ page }) => {
     await page.goto('/')
 
     // Wait for repository cards with commit information to load
-    const gitCards = page.getByTestId('git-card')
+    const gitCards = getVisibleByTestId(page, 'git-card')
     // Expect at least 1 card and at most 6 (the display count limit)
     await expect(gitCards.first()).toBeVisible({ timeout: 5000 })
     const cardCount = await gitCards.count()
@@ -17,7 +19,7 @@ test.describe('Commit Card Display', () => {
     page,
   }) => {
     await page.goto('/')
-    const gitCards = page.getByTestId('git-card')
+    const gitCards = getVisibleByTestId(page, 'git-card')
     for (const card of await gitCards.all()) {
       const langBadges = card.getByTestId('lang-badge')
       const badgeCount = await langBadges.count()
@@ -32,7 +34,7 @@ test.describe('Commit Card Display', () => {
     await page.goto('/')
 
     // Wait for repository cards with commit information to load
-    const commit = page.getByTestId('git-card-commit').first()
+    const commit = getVisibleByTestId(page, 'git-card-commit').first()
     await expect(commit).toBeVisible({ timeout: 5000 })
 
     // Check that commit message link is always present
@@ -71,7 +73,7 @@ test.describe('Commit Card Display', () => {
     await page.goto('/')
 
     // Wait for repository cards with commit information to load
-    const gitCard = page.getByTestId('git-card').first()
+    const gitCard = getVisibleByTestId(page, 'git-card').first()
     await expect(gitCard).toBeVisible()
 
     // only one commit card per repo card, need to wait for it to load
@@ -97,7 +99,7 @@ test.describe('Commit Card Display', () => {
   }) => {
     await page.goto('/')
 
-    const gitCards = page.getByTestId('git-card')
+    const gitCards = getVisibleByTestId(page, 'git-card')
     for (const card of await gitCards.all()) {
       const botIcons = card.getByRole('img', { name: 'Bot contributor' })
       const botIconCount = await botIcons.count()
