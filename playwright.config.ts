@@ -17,11 +17,18 @@ export default defineConfig({
   globalSetup: './test/global-setup.ts',
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
-  maxFailures: process.env.CI ? 5 : 0,
+  /* Stop a badly broken run early enough that reporters still write results */
+  globalTimeout: process.env.CI ? 10 * 60_000 : 0,
   /* Retry on CI only */
   retries: process.env.CI ? 2 : 0,
   /* Reporter to use. See https://playwright.dev/docs/test-reporters */
-  reporter: process.env.CI ? 'dot' : [['html', { open: 'never' }]],
+  reporter: process.env.CI
+    ? [
+        ['dot'],
+        ['json', { outputFile: 'test-results/results.json' }],
+        ['html', { open: 'never' }],
+      ]
+    : [['html', { open: 'never' }]],
   /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */
   use: {
     /* Base URL to use in actions like `await page.goto('/')`. */

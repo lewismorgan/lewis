@@ -70,6 +70,7 @@ jobs:
       cancel-in-progress: true
     outputs:
       sha: ${{ steps.target.outputs.sha }}
+      report-url: ${{ steps.report.outputs.artifact-url }}
     steps:
       - name: Resolve test target
         id: target
@@ -155,6 +156,18 @@ jobs:
           VERCEL_AUTOMATION_BYPASS_SECRET: ${{ steps.target.outputs.url != env.PRODUCTION_URL && secrets.VERCEL_AUTOMATION_BYPASS_SECRET || '' }}
         run: pnpm test:e2e
 
+      # Production only: preview traces would contain the protection bypass cookie
+      - name: Upload test report
+        id: report
+        if: ${{ !cancelled() && steps.target.outputs.url == env.PRODUCTION_URL }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: e2e-report
+          path: |
+            test-results/results.json
+            playwright-report/
+          retention-days: 30
+
   # Track live-site failures in a single issue labelled e2e-prod
   report:
     needs: [e2e]
@@ -167,8 +180,22 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
+      contents: read
       issues: write
     steps:
+      - name: Checkout report script
+        uses: actions/checkout@v7
+        with:
+          sparse-checkout: .github/scripts
+
+      # Missing when the run failed before any tests; the script handles that
+      - name: Download test report
+        uses: actions/download-artifact@v8
+        continue-on-error: true
+        with:
+          name: e2e-report
+          path: e2e-report
+
       - name: Open, update, or close the e2e-prod issue
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -176,21 +203,8 @@ jobs:
           RESULT: ${{ needs.e2e.result }}
           SHA: ${{ needs.e2e.outputs.sha || github.event.deployment.sha }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          REPORT_URL: ${{ needs.e2e.outputs.report-url }}
+          RESULTS_FILE: e2e-report/test-results/results.json
+          TARGET_URL: ${{ env.PRODUCTION_URL }}
           EVENT: ${{ github.event_name }}
-        run: |
-          set -euo pipefail
-          ISSUE=$(gh issue list --label e2e-prod --state open --limit 1 --json number --jq '.[0].number // empty')
-
-          if [ "$RESULT" = "success" ]; then
-            if [ -n "$ISSUE" ]; then
-              gh issue close "$ISSUE" --comment "Production e2e is green again (${SHA:-unknown sha}, $EVENT): $RUN_URL"
-            fi
-            exit 0
-          fi
-
-          BODY="Production e2e **$RESULT** on \`${SHA:-unknown sha}\` ($EVENT): $RUN_URL"
-          if [ -n "$ISSUE" ]; then
-            gh issue comment "$ISSUE" --body "$BODY"
-          else
-            gh issue create --title "Production e2e failing" --label e2e-prod --body "$BODY"
-          fi
+        run: bash .github/scripts/report-e2e-issue.sh
