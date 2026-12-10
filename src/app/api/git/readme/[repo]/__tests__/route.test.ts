@@ -1,9 +1,13 @@
 import { NextRequest } from 'next/server'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-const { getReadme } = vi.hoisted(() => ({ getReadme: vi.fn() }))
+const { getReadme, cacheLife } = vi.hoisted(() => ({
+  getReadme: vi.fn(),
+  cacheLife: vi.fn(),
+}))
 
 vi.mock('~/server/octokit', () => ({ getReadme }))
+vi.mock('next/cache', () => ({ cacheLife }))
 
 import { GET } from '~/app/api/git/readme/[repo]/route'
 
@@ -56,5 +60,6 @@ describe('GET /api/git/readme/[repo]', () => {
 
     expect(response.status).toBe(404)
     expect(await response.json()).toEqual({ error: 'README not found' })
+    expect(cacheLife).toHaveBeenCalledWith('minutes')
   })
 })

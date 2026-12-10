@@ -1,7 +1,9 @@
+import { Suspense } from 'react'
+
 import { type Metadata } from 'next'
 
 import { Hero } from '~/components/client/hero'
-import { SlowModeContainer } from '~/components/client/repo-container'
+import { SlowModeToggle } from '~/components/client/repo-container'
 import { ThemeToggle } from '~/components/client/theme-toggle'
 import { LewisHovercard } from '~/components/git-hovercard'
 import { RepositoryOverview } from '~/components/server/repo-overview'
@@ -97,13 +99,17 @@ const ContentSeperator = () => (
   <Separator className="mx-auto my-8 w-[95%] md:my-12" />
 )
 
+type SearchParams = Promise<Record<string, string | string[] | undefined>>
+
 export default async function HomePage({
   searchParams,
 }: {
-  searchParams: Promise<Record<string, string | string[] | undefined>>
+  searchParams: SearchParams
 }) {
   const git = await getMyGit()
-  const slowmode = (await searchParams).slowmode === 'true'
+  // Only known at request time. Passed down unawaited so that everything outside
+  // the Suspense boundaries, including the loading text, is prerendered.
+  const slowMode = searchParams.then(params => params.slowmode === 'true')
 
   return (
     <main className="flex w-full flex-col gap-4 px-4 pt-6 md:gap-6 md:px-6 md:pt-0">
@@ -145,12 +151,14 @@ export default async function HomePage({
           Repository data provided by the GitHub API.
         </span>
         <div className="flex w-full max-w-6xl flex-col space-y-4">
-          <SlowModeContainer>
-            <RepositoryOverview
-              count={REPOSITORY_DISPLAY_COUNT}
-              slowMode={slowmode}
-            />
-          </SlowModeContainer>
+          {/* useSearchParams needs its own boundary; the fallback holds its height */}
+          <Suspense fallback={<div className="h-6" />}>
+            <SlowModeToggle />
+          </Suspense>
+          <RepositoryOverview
+            count={REPOSITORY_DISPLAY_COUNT}
+            slowMode={slowMode}
+          />
           <div className="flex w-full justify-center px-2 text-center align-middle font-sans leading-relaxed font-light">
             <span className="mb-4">
               Visit my GitHub profile{' '}
@@ -168,5 +176,3 @@ export default async function HomePage({
     </main>
   )
 }
-
-export const revalidate = 3600 // revalidate at most every hour

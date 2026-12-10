@@ -8,6 +8,8 @@ await import('./src/env.js')
 const config = {
   // CLAUDE.md already carries these instructions; don't regenerate AGENTS.md on `next dev`
   agentRules: false,
+  cacheComponents: true,
+  partialPrefetching: true,
   experimental: {
     agentUpgrade: false,
   },

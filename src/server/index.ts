@@ -1,4 +1,4 @@
-import { unstable_cache } from 'next/cache'
+import { cacheLife } from 'next/cache'
 
 import {
   type GitCommit,
@@ -16,24 +16,54 @@ import {
 
 import { sleep } from '~/lib/utils'
 
-const getCachedRepoLanguages = unstable_cache(
-  async (repo: string): Promise<ProgrammingLanguage[]> => {
-    const languagesData = await getLanguages(repo)
+// Data read at request time uses `use cache: remote`: the default in-memory
+// cache isn't reliably shared between serverless invocations. Slow-mode delays
+// stay outside these functions so they apply on cache hits too.
 
-    // sort the languages by the most used
-    const sorted = Object.entries(languagesData).sort((a, b) => b[1] - a[1])
+async function getCachedRepos(): Promise<RepositoryData[]> {
+  'use cache: remote'
+  cacheLife('hours')
 
-    return sorted.map(([language]) => {
-      const lang = (language as ProgrammingLanguage) ?? 'Unhandled'
-      if (lang === 'Unhandled') {
-        console.warn(`Unhandled language: ${language}`)
-      }
-      return lang
-    })
-  },
-  ['repo-languages'],
-  { revalidate: 60 * 60 },
-)
+  return getRepos()
+}
+
+async function getCachedLatestCommits(repo: string): Promise<GitCommit[]> {
+  'use cache: remote'
+  cacheLife('hours')
+
+  return getRepoCommit({ repo, count: 1 })
+}
+
+async function getCachedRepoLanguages(
+  repo: string,
+): Promise<ProgrammingLanguage[]> {
+  'use cache: remote'
+  cacheLife('hours')
+
+  const languagesData = await getLanguages(repo)
+
+  // sort the languages by the most used
+  const sorted = Object.entries(languagesData).sort((a, b) => b[1] - a[1])
+
+  return sorted.map(([language]) => {
+    const lang = (language as ProgrammingLanguage) ?? 'Unhandled'
+    if (lang === 'Unhandled') {
+      console.warn(`Unhandled language: ${language}`)
+    }
+    return lang
+  })
+}
+
+async function getCachedReadme(repo: string): Promise<string | null> {
+  'use cache: remote'
+  const readme = await fetchReadme(repo)
+
+  // null can be a transient GitHub error, so retry it sooner
+  if (readme === null) cacheLife('minutes')
+  else cacheLife('hours')
+
+  return readme
+}
 
 const repoBlacklist = [
   'dotfiles',
@@ -53,7 +83,7 @@ export async function getRepositories(
 ): Promise<RepositoryData[]> {
   if (slow) await sleep(1000)
 
-  const repositoryData = await getRepos()
+  const repositoryData = await getCachedRepos()
 
   const repositories = repositoryData.filter(
     repo => !repoBlacklist.includes(repo.name.toLowerCase()),
@@ -74,7 +104,7 @@ export async function getLatestCommit(
   repository: string,
   slow: boolean,
 ): Promise<GitCommit | undefined> {
-  const data = await getRepoCommit({ repo: repository, count: 1 })
+  const data = await getCachedLatestCommits(repository)
 
   // The slow mode allows simulating a slow connection
   if (slow) await sleep(2000)
@@ -103,10 +133,14 @@ export async function getReadme(
   // The slow mode allows simulating a slow connection
   if (slow) await sleep(2000)
 
-  return fetchReadme(repo)
+  return getCachedReadme(repo)
 }
 
 export async function getMyGit(): Promise<SimpleGitUser> {
+  // Part of the prerendered shell, so the default cache is enough
+  'use cache'
+  cacheLife('hours')
+
   const data = await getUser()
 
   return {
