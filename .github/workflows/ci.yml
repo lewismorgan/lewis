@@ -55,17 +55,12 @@ jobs:
         with:
           fetch-depth: 1
 
-      - name: Setup pnpm
-        uses: pnpm/action-setup@v6
-
-      - name: Setup Node.js with pnpm cache
-        uses: actions/setup-node@v7
+      - name: Setup pnpm, Node.js and dependencies
+        uses: pnpm/setup@v3
         with:
-          node-version: ${{ env.NODE_VERSION }}
-          cache: 'pnpm'
-
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
+          runtime: node@${{ env.NODE_VERSION }}
+          cache: true
+          require-lockfile: true
 
       - name: Run ESLint and formatting checks
         env:
@@ -83,17 +78,12 @@ jobs:
         with:
           fetch-depth: 1
 
-      - name: Setup pnpm
-        uses: pnpm/action-setup@v6
-
-      - name: Setup Node.js with pnpm cache
-        uses: actions/setup-node@v7
+      - name: Setup pnpm, Node.js and dependencies
+        uses: pnpm/setup@v3
         with:
-          node-version: ${{ env.NODE_VERSION }}
-          cache: 'pnpm'
-
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
+          runtime: node@${{ env.NODE_VERSION }}
+          cache: true
+          require-lockfile: true
 
       - name: Check types with TypeScript
         env:
@@ -114,17 +104,12 @@ jobs:
         with:
           fetch-depth: 1
 
-      - name: Setup pnpm
-        uses: pnpm/action-setup@v6
-
-      - name: Setup Node.js with pnpm cache
-        uses: actions/setup-node@v7
+      - name: Setup pnpm, Node.js and dependencies
+        uses: pnpm/setup@v3
         with:
-          node-version: ${{ env.NODE_VERSION }}
-          cache: 'pnpm'
-
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
+          runtime: node@${{ env.NODE_VERSION }}
+          cache: true
+          require-lockfile: true
 
       - name: Run Vitest unit tests with coverage
         env:
@@ -154,17 +139,12 @@ jobs:
         with:
           fetch-depth: 1
 
-      - name: Setup pnpm
-        uses: pnpm/action-setup@v6
-
-      - name: Setup Node.js with pnpm cache
-        uses: actions/setup-node@v7
+      - name: Setup pnpm, Node.js and dependencies
+        uses: pnpm/setup@v3
         with:
-          node-version: ${{ env.NODE_VERSION }}
-          cache: 'pnpm'
-
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
+          runtime: node@${{ env.NODE_VERSION }}
+          cache: true
+          require-lockfile: true
 
       - name: Build application
         env:
