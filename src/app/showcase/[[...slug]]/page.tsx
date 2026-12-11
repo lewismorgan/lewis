@@ -72,8 +72,10 @@ function ShowcaseIndex({ docs }: { docs: ShowcaseDoc[] }) {
       <h1 className="text-3xl font-bold tracking-tight">Showcase</h1>
       {docs
         .filter(doc => doc.slug.length === 1)
+        // The pages are static, so fetch them in full before the click. The
+        // default only prefetches what every showcase page has in common.
         .map(doc => (
-          <Link key={doc.file} href={slugToHref(doc.slug)}>
+          <Link key={doc.file} href={slugToHref(doc.slug)} prefetch={true}>
             <Card className="hover:bg-accent transition-colors">
               <CardHeader>
                 <CardTitle>{doc.title}</CardTitle>
@@ -110,7 +112,11 @@ function Breadcrumbs({ slug, docs }: { slug: string[]; docs: ShowcaseDoc[] }) {
             {index === crumbs.length - 1 ? (
               <span aria-current="page">{crumb.label}</span>
             ) : crumb.href ? (
-              <Link href={crumb.href} className="hover:underline">
+              <Link
+                href={crumb.href}
+                prefetch={true}
+                className="hover:underline"
+              >
                 {crumb.label}
               </Link>
             ) : (
