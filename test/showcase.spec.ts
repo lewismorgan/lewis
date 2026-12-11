@@ -4,7 +4,9 @@ test.describe('Showcase', () => {
   test('is reachable from the home page', async ({ page }) => {
     await page.goto('/')
     // The link's wording changes daily
-    await page.getByTestId('showcase-link').click()
+    const link = page.getByTestId('showcase-link')
+    await expect(link).toHaveAttribute('href', '/showcase')
+    await link.click()
 
     await expect(page).toHaveURL(/\/showcase$/)
     await expect(page.getByRole('heading', { name: 'Showcase' })).toBeVisible()
