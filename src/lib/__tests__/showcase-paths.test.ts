@@ -65,7 +65,7 @@ describe('resolveShowcaseLink', () => {
     expect(resolveShowcaseLink('../../../secret', 'ai/README.md')).toBeNull()
   })
 
-  it.each(['https://context7.com', '#usage', '/showcase', 'mailto:a@b.co'])(
+  it.each(['https://lewismorgan.dev', '#usage', '/showcase', 'mailto:a@b.co'])(
     'leaves %s unchanged',
     href => {
       expect(resolveShowcaseLink(href, SKILL)).toBe(href)
