@@ -54,6 +54,7 @@ Single-page Next.js (App Router) site deployed on Vercel at lewismorgan.dev. The
 
 - Cloudflare is DNS only (grey cloud) and Vercel serves the site. Don't proxy it through Cloudflare: that stacks two CDNs and hides visitor IPs from Vercel's Firewall.
 - Rate limiting and bot rules live in the Vercel dashboard, not in the repo. Security headers are in `next.config.js`.
+- Cloudflare agent tools (plugin/MCP) are for DNS only on this project. Don't add Wrangler or `cloudflare.config.ts`, Workers, Pages or `@opennextjs/cloudflare`, don't switch records to proxied, and don't move hosting off Vercel.
 
 ## CI
 
