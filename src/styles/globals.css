@@ -199,10 +199,27 @@
   box-shadow: 0 0 var(--pill-glow-hover) var(--pill-dot);
 }
 
+/* A pill dot outside a pill, pulsing like a live signal */
+.signal-dot {
+  --pill-dot: oklch(var(--pill-dot-l) var(--pill-dot-c) 270);
+  animation: signal-pulse 2.4s ease-in-out infinite;
+}
+
+@keyframes signal-pulse {
+  50% {
+    opacity: 0.55;
+    box-shadow: 0 0 var(--pill-glow-hover) var(--pill-dot);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .lang-pill,
   .lang-pill-dot {
     transition: none;
+  }
+
+  .signal-dot {
+    animation: none;
   }
 }
 
