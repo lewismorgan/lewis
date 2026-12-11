@@ -42,10 +42,35 @@ test.describe('Showcase', () => {
   test('links non-markdown files to GitHub', async ({ page }) => {
     await page.goto('/showcase/ai')
 
+    // Deployments link to their commit, local dev to main
     await expect(page.getByRole('link', { name: 'templates' })).toHaveAttribute(
       'href',
-      'https://github.com/lewismorgan/lewis/tree/main/showcase/ai/skills/battlenet-api/templates',
+      /^https:\/\/github\.com\/lewismorgan\/lewis\/tree\/(main|[0-9a-f]{40})\/showcase\/ai\/skills\/battlenet-api\/templates$/,
     )
+  })
+
+  test('links a document to its source', async ({ page }) => {
+    await page.goto('/showcase/ai/skills/battlenet-api/SKILL')
+    const source = page.getByTestId('showcase-source')
+
+    await expect(
+      source.getByRole('link', { name: /View source of SKILL\.md/ }),
+    ).toHaveAttribute(
+      'href',
+      /\/blob\/(main|[0-9a-f]{40})\/showcase\/ai\/skills\/battlenet-api\/SKILL\.md$/,
+    )
+    await expect(source).toContainText(
+      'showcase/ai/skills/battlenet-api/SKILL.md',
+    )
+    await expect(source.getByRole('link', { name: 'raw' })).toBeVisible()
+    await expect(source.getByRole('link', { name: 'history' })).toBeVisible()
+  })
+
+  test('has no source link on the index', async ({ page }) => {
+    await page.goto('/showcase')
+
+    await expect(page.getByRole('heading', { name: 'Showcase' })).toBeVisible()
+    await expect(page.getByTestId('showcase-source')).toHaveCount(0)
   })
 
   test('shows the not-found page for an unknown document', async ({ page }) => {

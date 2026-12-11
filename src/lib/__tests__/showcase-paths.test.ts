@@ -4,6 +4,7 @@ import {
   fileToSlug,
   resolveShowcaseLink,
   slugToHref,
+  sourceLinks,
 } from '~/lib/showcase-paths'
 
 const GITHUB = 'https://github.com/lewismorgan/lewis'
@@ -30,7 +31,31 @@ describe('slugToHref', () => {
   })
 })
 
+describe('sourceLinks', () => {
+  it('points every view at the given commit', () => {
+    const path = `showcase/${SKILL}`
+
+    expect(sourceLinks(SKILL, 'abc1234')).toEqual({
+      blob: `${GITHUB}/blob/abc1234/${path}`,
+      raw: `https://raw.githubusercontent.com/lewismorgan/lewis/abc1234/${path}`,
+      history: `${GITHUB}/commits/abc1234/${path}`,
+    })
+  })
+
+  it('encodes each path segment', () => {
+    expect(sourceLinks('ai/my notes#1.md', 'main').blob).toBe(
+      `${GITHUB}/blob/main/showcase/ai/my%20notes%231.md`,
+    )
+  })
+})
+
 describe('resolveShowcaseLink', () => {
+  it('pins GitHub links to the given commit', () => {
+    expect(
+      resolveShowcaseLink('../../CLAUDE.md', 'ai/README.md', 'abc1234'),
+    ).toBe(`${GITHUB}/blob/abc1234/CLAUDE.md`)
+  })
+
   it('turns a relative markdown link into a site route', () => {
     expect(
       resolveShowcaseLink('skills/battlenet-api/SKILL.md', 'ai/README.md'),

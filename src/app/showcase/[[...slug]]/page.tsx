@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 
 import { Markdown } from '~/components/server/markdown'
+import { ShowcaseSource } from '~/components/server/showcase-source'
 import {
   Card,
   CardDescription,
@@ -11,7 +12,11 @@ import {
 } from '~/components/ui/card'
 import { slugToHref } from '~/lib/showcase-paths'
 import { type ShowcaseDoc } from '~/lib/types'
-import { getShowcaseDoc, listShowcaseDocs } from '~/server/showcase'
+import {
+  getShowcaseDoc,
+  getSourceRef,
+  listShowcaseDocs,
+} from '~/server/showcase'
 
 type Props = {
   params: Promise<{ slug?: string[] }>
@@ -53,12 +58,15 @@ export default async function ShowcasePage({ params }: Props) {
   const doc = await getShowcaseDoc(slug)
   if (!doc) notFound()
 
+  const { ref, short } = getSourceRef()
+
   return (
     <>
       <Breadcrumbs slug={doc.slug} docs={docs} />
+      <ShowcaseSource file={doc.file} gitRef={ref} short={short} />
       <Frontmatter doc={doc} />
       <article>
-        <Markdown source={doc.body} file={doc.file} />
+        <Markdown source={doc.body} file={doc.file} gitRef={ref} />
       </article>
     </>
   )

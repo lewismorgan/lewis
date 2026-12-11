@@ -19,11 +19,14 @@ type MarkdownProps = {
   source: string
   /** The rendered file, relative to `showcase/`, for resolving its links */
   file: string
+  /** Commit or branch that links to GitHub point at */
+  gitRef?: string
 }
 
 export async function Markdown({
   source,
   file,
+  gitRef,
 }: MarkdownProps): Promise<React.JSX.Element> {
   // Shiki reads the clock while highlighting, which prerendering only allows
   // inside a cache
@@ -32,7 +35,7 @@ export async function Markdown({
 
   const components: Components = {
     a: ({ href = '', children }) => {
-      const target = resolveShowcaseLink(href, file)
+      const target = resolveShowcaseLink(href, file, gitRef)
 
       if (target === null) return <span>{children}</span>
       if (target.startsWith('#')) return <a href={target}>{children}</a>

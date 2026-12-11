@@ -3,8 +3,18 @@ import { cacheLife } from 'next/cache'
 import { readdir, readFile } from 'node:fs/promises'
 import path from 'node:path'
 
+import { env } from '~/env'
 import { fileToSlug } from '~/lib/showcase-paths'
 import { type ShowcaseDoc } from '~/lib/types'
+
+/** The commit this build came from; `main` when unknown, as in local dev */
+export function getSourceRef(): { ref: string; short: string } {
+  const sha = env.VERCEL_GIT_COMMIT_SHA
+
+  return sha
+    ? { ref: sha, short: sha.substring(0, 7) }
+    : { ref: 'main', short: 'main' }
+}
 
 // The files ship with the deployment, so they can only change on a new build
 
