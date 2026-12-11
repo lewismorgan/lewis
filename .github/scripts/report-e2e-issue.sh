@@ -2,6 +2,7 @@
 # Opens or updates the single `e2e-prod` issue after a production e2e run.
 # It never closes the issue: a later pass may only mean a test is flaky, so a
 # human decides. The first pass after a failure is noted in a comment.
+# A run that passes only because of retries is reported as flaky.
 #
 # Env:
 #   RESULT        e2e job result: success | failure | cancelled
@@ -25,10 +26,11 @@ REPORT_URL="${REPORT_URL:-}"
 DEBUG="${DEBUG:-false}"
 
 LABEL=e2e-prod
-MAX_LISTED=10   # failed tests listed in the issue; the rest are summarized
+MAX_LISTED=10   # tests listed per section; the rest are summarized
 MAX_ERROR=1200  # characters of each error message
 # Hidden in each report, to tell whether a pass has already been noted
 FAILED_MARKER='<!-- e2e:failed -->'
+FLAKY_MARKER='<!-- e2e:flaky -->'
 PASSED_MARKER='<!-- e2e:passed -->'
 
 HOST="${TARGET_URL#https://}"
@@ -61,14 +63,15 @@ badge() { # label count color
     "$1" "$2" "$1" "$2" "$3"
 }
 
-# Failed tests as a JSON array of {title, location, error}.
-failed_tests() {
-  jq --argjson max_error "$MAX_ERROR" '
+# Tests with a Playwright status (unexpected | flaky) as a JSON array of
+# {title, location, error}.
+tests_with_status() {
+  jq --arg status "$1" --argjson max_error "$MAX_ERROR" '
     def walk_suite($path):
       (.specs[]? | . + {path: $path}),
       (.suites[]? | walk_suite($path + [.title]));
     [ .suites[]? | walk_suite([])
-      | select(any(.tests[]; .status == "unexpected"))
+      | select(any(.tests[]; .status == $status))
       | {
           title: ((.path + [.title]) | join(" › ") | gsub("[\r\n]+"; " ")),
           location: "\(.file):\(.line)",
@@ -81,6 +84,32 @@ failed_tests() {
           )
         }
     ]' "$RESULTS_FILE"
+}
+
+# Table of tests plus a collapsible error for each.
+test_sections() { # status heading icon count
+  local tests
+  tests=$(tests_with_status "$1")
+
+  printf '\n### %s\n\n| # | Test | Location |\n| --- | --- | --- |\n' "$2"
+  jq -r --argjson max "$MAX_LISTED" '
+    .[:$max] | to_entries[]
+    | "| \(.key + 1) | \(.value.title | gsub("\\|"; "\\|")) | `\(.value.location)` |"
+  ' <<<"$tests"
+  if [ "$4" -gt "$MAX_LISTED" ]; then
+    printf '\n_…and %s more. See the run logs for the full list._\n' "$(($4 - MAX_LISTED))"
+  fi
+
+  echo
+  jq -r --argjson max "$MAX_LISTED" --arg icon "$3" '
+    .[:$max][]
+    | "<details>\n<summary>\($icon) <b>\(.title | @html)</b></summary>\n\n~~~text\n\(.error)\n~~~\n\n</details>\n"
+  ' <<<"$tests"
+}
+
+reproduce_section() {
+  printf '\n### 🛠️ Reproduce locally\n\n~~~bash\nPLAYWRIGHT_BASE_URL=%s%s pnpm test:e2e\n~~~\n' \
+    "$TARGET_URL" "${SHA:+ VERCEL_GIT_COMMIT_SHA=$SHA}"
 }
 
 details_table() {
@@ -127,28 +156,30 @@ failure_body() {
     printf '\n### 🧨 Run errors\n\n~~~text\n%s\n~~~\n' "${global_errors:0:$MAX_ERROR}"
   fi
 
-  [ "$FAILED" -gt 0 ] || return 0
-
-  local tests
-  tests=$(failed_tests)
-
-  printf '\n### ❌ Failed tests\n\n| # | Test | Location |\n| --- | --- | --- |\n'
-  jq -r --argjson max "$MAX_LISTED" '
-    .[:$max] | to_entries[]
-    | "| \(.key + 1) | \(.value.title | gsub("\\|"; "\\|")) | `\(.value.location)` |"
-  ' <<<"$tests"
-  if [ "$FAILED" -gt "$MAX_LISTED" ]; then
-    printf '\n_…and %s more. See the run logs for the full list._\n' "$((FAILED - MAX_LISTED))"
+  if [ "$FAILED" -gt 0 ]; then
+    test_sections unexpected "❌ Failed tests" "💥" "$FAILED"
   fi
+  if [ "$FLAKY" -gt 0 ]; then
+    test_sections flaky "⚠️ Flaky tests (passed on retry)" "🎲" "$FLAKY"
+  fi
+  if [ "$FAILED" -gt 0 ]; then
+    reproduce_section
+  fi
+}
 
-  printf '\n### 🔍 Error details\n\n'
-  jq -r --argjson max "$MAX_LISTED" '
-    .[:$max][]
-    | "<details>\n<summary>💥 <b>\(.title | @html)</b></summary>\n\n~~~text\n\(.error)\n~~~\n\n</details>\n"
-  ' <<<"$tests"
-
-  printf '### 🛠️ Reproduce locally\n\n~~~bash\nPLAYWRIGHT_BASE_URL=%s%s pnpm test:e2e\n~~~\n' \
-    "$TARGET_URL" "${SHA:+ VERCEL_GIT_COMMIT_SHA=$SHA}"
+flaky_body() {
+  echo "> [!WARNING]"
+  echo "> **$FLAKY of $TOTAL tests were flaky** on [$HOST]($TARGET_URL)"
+  echo ">"
+  echo "> The run passed, but only after retrying."
+  echo
+  badge passed "$PASSED" 2ea44f
+  badge flaky "$FLAKY" dbab09
+  badge skipped "$SKIPPED" 6a737d
+  printf '\n\n'
+  details_table
+  test_sections flaky "⚠️ Flaky tests (passed on retry)" "🎲" "$FLAKY"
+  reproduce_section
 }
 
 passing_body() {
@@ -165,10 +196,16 @@ passing_body() {
   details_table
 }
 
-if [ "$RESULT" = success ]; then
+if [ "$RESULT" = success ] && [ "$FLAKY" -gt 0 ]; then
+  KIND=flaky
+  TITLE="⚠️ Production E2E: $FLAKY flaky $(plural "$FLAKY" test)"
+  BODY="$(flaky_body)"$'\n\n'"$FLAKY_MARKER"
+elif [ "$RESULT" = success ]; then
+  KIND=passed
   TITLE=""
   BODY="$(passing_body)"$'\n\n'"$PASSED_MARKER"
 else
+  KIND=failed
   if [ "$FAILED" -gt 0 ]; then
     TITLE="🚨 Production E2E: $FAILED $(plural "$FAILED" test) failing"
   else
@@ -185,7 +222,7 @@ fi
 
 ISSUE=$(gh issue list --label "$LABEL" --state open --limit 1 --json number --jq '.[0].number // empty')
 
-if [ "$RESULT" = success ]; then
+if [ "$KIND" = passed ]; then
   [ -n "$ISSUE" ] || exit 0
   # Comment once per recovery, not on every later pass
   LAST=$(gh issue view "$ISSUE" --json body,comments --jq \
@@ -194,7 +231,10 @@ if [ "$RESULT" = success ]; then
     gh issue comment "$ISSUE" --body "$BODY"
   fi
 elif [ -n "$ISSUE" ]; then
-  gh issue edit "$ISSUE" --title "$TITLE"
+  # A flaky run doesn't rename an issue that may be tracking a real failure
+  if [ "$KIND" = failed ]; then
+    gh issue edit "$ISSUE" --title "$TITLE"
+  fi
   gh issue comment "$ISSUE" --body "$BODY"
 else
   gh issue create --title "$TITLE" --label "$LABEL" --body "$BODY"
