@@ -11,6 +11,7 @@ import { ShowcaseLink } from '~/components/server/showcase-link'
 import { HoverCard, HoverCardTrigger } from '~/components/ui/hover-card'
 import { Separator } from '~/components/ui/separator'
 import { AcademicCap, RocketLaunch } from '~/components/utils/icons'
+import { SITE_URL } from '~/lib/site'
 import { getMyGit } from '~/server'
 
 const REPOSITORY_DISPLAY_COUNT = 6
@@ -33,17 +34,16 @@ export const homeMetadata: Metadata = {
     'Web Development',
     'Full Stack Developer',
   ],
-  authors: [{ name: 'Lewis Morgan', url: 'https://lewismorgan.dev' }],
+  authors: [{ name: 'Lewis Morgan', url: SITE_URL }],
   creator: 'Lewis Morgan',
   publisher: 'Lewis Morgan',
-  metadataBase: new URL('https://lewismorgan.dev'),
   alternates: {
     canonical: '/',
   },
   openGraph: {
     type: 'website',
     locale: 'en_US',
-    url: 'https://lewismorgan.dev',
+    url: SITE_URL,
     siteName: 'Lewis Morgan',
     title: 'Lewis Morgan - Software Engineer & Space Enthusiast',
     description:

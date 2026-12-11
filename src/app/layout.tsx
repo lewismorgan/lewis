@@ -6,6 +6,7 @@ import '~/styles/globals.css'
 import { Footer } from '~/components/server/footer'
 import { ThemeProvider } from '~/components/utils/theme-provider'
 import { env } from '~/env'
+import { SITE_URL } from '~/lib/site'
 
 const exo_2 = Exo_2({
   subsets: ['latin'],
@@ -20,6 +21,7 @@ const source_code_pro = Source_Code_Pro({
 })
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: {
     default: 'Lewis Morgan',
     template: '%s | Lewis Morgan',
@@ -34,7 +36,7 @@ export const metadata: Metadata = {
     'Portfolio',
     'GitHub',
   ],
-  authors: [{ name: 'Lewis Morgan', url: 'https://lewismorgan.dev' }],
+  authors: [{ name: 'Lewis Morgan', url: SITE_URL }],
   creator: 'Lewis Morgan',
   publisher: 'Lewis Morgan',
   formatDetection: {
