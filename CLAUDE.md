@@ -50,6 +50,11 @@ Single-page Next.js (App Router) site deployed on Vercel at lewismorgan.dev. The
 - `SKIP_ENV_VALIDATION=true` skips validation (CI uses it).
 - Remote images are allowlisted in `next.config.js`; use `next/image`.
 
+## Hosting
+
+- Cloudflare is DNS only (grey cloud) and Vercel serves the site. Don't proxy it through Cloudflare: that stacks two CDNs and hides visitor IPs from Vercel's Firewall.
+- Rate limiting and bot rules live in the Vercel dashboard, not in the repo. Security headers are in `next.config.js`.
+
 ## CI
 
 - `.github/filters.yml` holds the path filter shared by `ci.yml` and `e2e.yml` (both have a `changes` job). Unknown paths count as app changes and run the full build. When adding a top-level folder or file that isn't part of the deployed site (docs, showcase/demo content, tooling config), add a matching `'!<path>/**'` exclude to the `app` filter in `.github/filters.yml`.

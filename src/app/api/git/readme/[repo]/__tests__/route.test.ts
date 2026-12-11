@@ -1,12 +1,13 @@
 import { NextRequest } from 'next/server'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-const { getReadme, cacheLife } = vi.hoisted(() => ({
+const { getReadme, getRepos, cacheLife } = vi.hoisted(() => ({
   getReadme: vi.fn(),
+  getRepos: vi.fn(),
   cacheLife: vi.fn(),
 }))
 
-vi.mock('~/server/octokit', () => ({ getReadme }))
+vi.mock('~/server/octokit', () => ({ getReadme, getRepos }))
 vi.mock('next/cache', () => ({ cacheLife }))
 
 import { GET } from '~/app/api/git/readme/[repo]/route'
@@ -20,6 +21,7 @@ describe('GET /api/git/readme/[repo]', () => {
   beforeEach(() => {
     vi.useFakeTimers()
     getReadme.mockResolvedValue('# Hello')
+    getRepos.mockResolvedValue([{ name: 'lewis' }, { name: 'no-readme' }])
   })
 
   afterEach(() => {
@@ -56,6 +58,17 @@ describe('GET /api/git/readme/[repo]', () => {
     expect(response.headers.get('Cache-Control')).toBe('no-store')
     expect(getReadme).toHaveBeenCalledWith('lewis')
   })
+
+  it.each(['not-a-repo', 'dotfiles'])(
+    'returns a cacheable 404 for unlisted repo %s without fetching it',
+    async repo => {
+      const response = await callRoute(repo, '?slowmode=true')
+
+      expect(response.status).toBe(404)
+      expect(response.headers.get('Cache-Control')).toBe('public, s-maxage=300')
+      expect(getReadme).not.toHaveBeenCalled()
+    },
+  )
 
   it('returns 404 when the repository has no README', async () => {
     getReadme.mockResolvedValue(null)

@@ -1,6 +1,6 @@
 import type { NextRequest } from 'next/server'
 
-import { getReadme } from '~/server'
+import { getReadme, getRepositories } from '~/server'
 
 export async function GET(
   request: NextRequest,
@@ -12,6 +12,17 @@ export async function GET(
     return Response.json(
       { error: 'Repository name is required' },
       { status: 400 },
+    )
+  }
+
+  // Only listed repos reach GitHub, so made-up names can't use up the token's
+  // rate limit
+  const repositories = await getRepositories(false)
+
+  if (!repositories.some(({ name }) => name === repo)) {
+    return Response.json(
+      { error: 'README not found' },
+      { status: 404, headers: { 'Cache-Control': 'public, s-maxage=300' } },
     )
   }
 
