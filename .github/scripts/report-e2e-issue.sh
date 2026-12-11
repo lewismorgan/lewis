@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
-# Opens, updates, or closes the single `e2e-prod` issue after a production e2e run.
+# Opens or updates the single `e2e-prod` issue after a production e2e run.
+# It never closes the issue: a later pass may only mean a test is flaky, so a
+# human decides. The first pass after a failure is noted in a comment.
 #
 # Env:
 #   RESULT        e2e job result: success | failure | cancelled
@@ -25,6 +27,9 @@ DEBUG="${DEBUG:-false}"
 LABEL=e2e-prod
 MAX_LISTED=10   # failed tests listed in the issue; the rest are summarized
 MAX_ERROR=1200  # characters of each error message
+# Hidden in each report, to tell whether a pass has already been noted
+FAILED_MARKER='<!-- e2e:failed -->'
+PASSED_MARKER='<!-- e2e:passed -->'
 
 HOST="${TARGET_URL#https://}"
 
@@ -146,9 +151,11 @@ failure_body() {
     "$TARGET_URL" "${SHA:+ VERCEL_GIT_COMMIT_SHA=$SHA}"
 }
 
-recovery_body() {
+passing_body() {
   echo "> [!TIP]"
-  echo "> ✅ **Recovered!** Production e2e is green again on [$HOST]($TARGET_URL) 🎉"
+  echo "> ✅ **Passing again** on [$HOST]($TARGET_URL)"
+  echo ">"
+  echo "> This issue stays open in case a test is flaky. Close it once you've checked."
   echo
   if [ "$HAS_RESULTS" = true ]; then
     badge passed "$PASSED" 2ea44f
@@ -160,14 +167,14 @@ recovery_body() {
 
 if [ "$RESULT" = success ]; then
   TITLE=""
-  BODY=$(recovery_body)
+  BODY="$(passing_body)"$'\n\n'"$PASSED_MARKER"
 else
   if [ "$FAILED" -gt 0 ]; then
     TITLE="🚨 Production E2E: $FAILED $(plural "$FAILED" test) failing"
   else
     TITLE="🚨 Production E2E: run failed"
   fi
-  BODY=$(failure_body)
+  BODY="$(failure_body)"$'\n\n'"$FAILED_MARKER"
 fi
 
 if [ "$DEBUG" = true ]; then
@@ -179,8 +186,12 @@ fi
 ISSUE=$(gh issue list --label "$LABEL" --state open --limit 1 --json number --jq '.[0].number // empty')
 
 if [ "$RESULT" = success ]; then
-  if [ -n "$ISSUE" ]; then
-    gh issue close "$ISSUE" --comment "$BODY"
+  [ -n "$ISSUE" ] || exit 0
+  # Comment once per recovery, not on every later pass
+  LAST=$(gh issue view "$ISSUE" --json body,comments --jq \
+    '[.body, .comments[].body | select(contains("<!-- e2e:"))] | last // ""')
+  if [[ "$LAST" != *"$PASSED_MARKER"* ]]; then
+    gh issue comment "$ISSUE" --body "$BODY"
   fi
 elif [ -n "$ISSUE" ]; then
   gh issue edit "$ISSUE" --title "$TITLE"
