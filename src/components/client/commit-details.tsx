@@ -2,9 +2,9 @@
 import { Bot } from 'lucide-react'
 
 import { ExternalLink } from '../links'
+import { RelativeTime } from './relative-time'
 
 import { type GitAuthor } from '~/lib/types'
-import { formatTimeRelativeToNow } from '~/lib/utils'
 
 export const GitCardCommit = ({
   url,
@@ -19,9 +19,6 @@ export const GitCardCommit = ({
   message: string
   date: number
 }) => {
-  // Using a client component for this because the date formatting is done client-side
-  const formattedDate = formatTimeRelativeToNow(date)
-
   // Remove duplicate authors based on username
   const uniqueAuthors = authors.filter(
     (author, index, self) =>
@@ -80,7 +77,7 @@ export const GitCardCommit = ({
         </span>
       </div>
       <span className="text-muted-foreground text-right align-text-bottom font-mono text-xs tabular-nums">
-        {sha.slice(0, 7)} • {formattedDate}
+        {sha.slice(0, 7)} • <RelativeTime date={date} />
       </span>
     </>
   )

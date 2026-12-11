@@ -33,6 +33,9 @@ describe('GET /api/git/readme/[repo]', () => {
     expect(response.status).toBe(200)
     expect(await response.json()).toEqual({ content: '# Hello' })
     expect(getReadme).toHaveBeenCalledWith('lewis')
+    expect(response.headers.get('Cache-Control')).toBe(
+      'public, s-maxage=3600, stale-while-revalidate=86400',
+    )
   })
 
   it('delays the README in slow mode', async () => {
@@ -50,6 +53,7 @@ describe('GET /api/git/readme/[repo]', () => {
     const response = await pending
     expect(settled).toBe(true)
     expect(response.status).toBe(200)
+    expect(response.headers.get('Cache-Control')).toBe('no-store')
     expect(getReadme).toHaveBeenCalledWith('lewis')
   })
 
@@ -59,6 +63,7 @@ describe('GET /api/git/readme/[repo]', () => {
     const response = await callRoute('no-readme')
 
     expect(response.status).toBe(404)
+    expect(response.headers.get('Cache-Control')).toBe('public, s-maxage=300')
     expect(await response.json()).toEqual({ error: 'README not found' })
     expect(cacheLife).toHaveBeenCalledWith('minutes')
   })

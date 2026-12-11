@@ -7,7 +7,7 @@ let themeValue: string | undefined = 'dark'
 
 vi.mock('next-themes', () => ({
   useTheme: () => ({
-    theme: themeValue,
+    resolvedTheme: themeValue,
     setTheme: setThemeMock,
   }),
 }))
@@ -20,7 +20,7 @@ describe('ThemeToggle', () => {
     themeValue = 'dark'
   })
 
-  it('renders the toggle button after mount', async () => {
+  it('renders the toggle button', async () => {
     render(<ThemeToggle />)
 
     expect(

@@ -18,6 +18,20 @@ const config = {
   experimental: {
     agentUpgrade: false,
   },
+  // Keeps `/` fully static: only slow mode needs a render per request
+  async rewrites() {
+    return {
+      beforeFiles: [
+        {
+          source: '/',
+          has: [{ type: 'query', key: 'slowmode', value: 'true' }],
+          destination: '/slow-mode',
+        },
+      ],
+      afterFiles: [],
+      fallback: [],
+    }
+  },
   images: {
     remotePatterns: [
       {

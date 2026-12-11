@@ -36,7 +36,9 @@ describe('GitCardCommit', () => {
     render(<GitCardCommit {...baseProps} />)
 
     expect(screen.getByText(/Refactor auth flow/)).toBeInTheDocument()
-    expect(screen.getByText('abcdef1 • 5 mins ago')).toBeInTheDocument()
+    expect(screen.getByText('5 mins ago').parentElement).toHaveTextContent(
+      'abcdef1 • 5 mins ago',
+    )
   })
 
   it('renders commit message as clickable link', () => {
