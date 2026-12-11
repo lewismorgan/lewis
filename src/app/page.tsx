@@ -1,13 +1,13 @@
 import { Suspense } from 'react'
 
 import { type Metadata } from 'next'
-import Link from 'next/link'
 
 import { Hero } from '~/components/client/hero'
 import { SlowModeToggle } from '~/components/client/repo-container'
 import { ThemeToggle } from '~/components/client/theme-toggle'
 import { LewisHovercard } from '~/components/git-hovercard'
 import { RepositoryOverview } from '~/components/server/repo-overview'
+import { ShowcaseLink } from '~/components/server/showcase-link'
 import { HoverCard, HoverCardTrigger } from '~/components/ui/hover-card'
 import { Separator } from '~/components/ui/separator'
 import { AcademicCap, RocketLaunch } from '~/components/utils/icons'
@@ -173,13 +173,7 @@ export default async function HomePage({
             </span>
           </div>
           <div className="flex w-full justify-center px-2 text-center align-middle font-sans leading-relaxed font-light">
-            {/* Placeholder copy */}
-            <Link
-              href="/showcase"
-              className="font-extralight underline underline-offset-2"
-            >
-              Check out my showcase
-            </Link>
+            <ShowcaseLink />
           </div>
         </div>
       </section>
