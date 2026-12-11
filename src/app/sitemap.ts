@@ -7,8 +7,14 @@ import { listShowcaseDocs } from '~/server/showcase'
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const docs = await listShowcaseDocs()
 
+  // The showcase index has a page even without a README of its own
+  const paths = new Set([
+    slugToHref([]),
+    ...docs.map(doc => slugToHref(doc.slug)),
+  ])
+
   return [
     { url: SITE_URL },
-    ...docs.map(doc => ({ url: `${SITE_URL}${slugToHref(doc.slug)}` })),
+    ...Array.from(paths, path => ({ url: `${SITE_URL}${path}` })),
   ]
 }
