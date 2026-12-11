@@ -60,7 +60,12 @@ const eslintConfig = defineConfig(
     },
   },
   {
-    ignores: ['src/components/ui/*.tsx', 'coverage/**'],
+    ignores: [
+      'src/components/ui/*.tsx',
+      'coverage/**',
+      'playwright-report/**',
+      'test-results/**',
+    ],
   },
   {
     files: ['**/*.cjs'],
