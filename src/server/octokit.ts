@@ -104,46 +104,16 @@ export async function getRepos(): Promise<RepositoryData[]> {
   })
 }
 
-/**
- * Fetch author details from GitHub by username
- */
-async function getAuthorDetails(
-  name: string,
-  username?: string,
-  isBotOverride?: boolean,
-): Promise<GitAuthor> {
-  const actualUsername = username ?? name
-  const bot = isBotOverride ?? isBotName(actualUsername)
-
+/** Built from the login alone, so no profile request is needed */
+function toAuthor(username: string, profileUrl?: string): GitAuthor {
+  const isBot = isBotName(username)
   // Clean up username (remove [bot] tag if present)
-  const cleanUsername = actualUsername.replace('[bot]', '').trim()
+  const cleanUsername = username.replace('[bot]', '').trim()
 
-  // If we have a username from the commit and they are not a bot, try to get their profile
-  if (username && !bot) {
-    try {
-      const { data } = await octokit.request('GET /users/{username}', {
-        username: cleanUsername,
-      })
-
-      return {
-        username: data.login,
-        profileUrl: data.html_url,
-        isBot: false,
-      }
-    } catch (error) {
-      // If user fetch fails, fall back to using the username directly
-      console.warn(
-        `Failed to fetch user ${cleanUsername}, using fallback`,
-        error,
-      )
-    }
-  }
-
-  // Fallback: use name directly
   return {
     username: cleanUsername,
-    profileUrl: `https://github.com/${cleanUsername}`,
-    isBot: bot,
+    profileUrl: profileUrl ?? `https://github.com/${cleanUsername}`,
+    isBot,
   }
 }
 
@@ -162,49 +132,40 @@ export async function getRepoCommit({
     per_page: count,
   })
 
-  const items = await Promise.all(
-    commits.data.map(async (commit: listGitCommitsResponse['data'][0]) => {
-      const { sha, commit: commitData, html_url, author: commitAuthor } = commit
-      const { date } = commitData.committer!
+  return commits.data.map((commit: listGitCommitsResponse['data'][0]) => {
+    const { sha, commit: commitData, html_url, author: commitAuthor } = commit
+    const { date } = commitData.committer!
 
-      // Get primary author
-      const primaryAuthorName = commitData.author?.name ?? 'Unknown'
-      const primaryAuthorUsername = commitAuthor?.login
+    // The commit has no GitHub account attached: show the name unlinked
+    const primaryAuthor: GitAuthor = commitAuthor?.login
+      ? toAuthor(commitAuthor.login, commitAuthor.html_url)
+      : {
+          username: commitData.author?.name ?? 'Unknown',
+          isBot: isBotName(commitData.author?.name ?? 'Unknown'),
+        }
 
-      const primaryAuthor = await getAuthorDetails(
-        primaryAuthorName,
-        primaryAuthorUsername,
-      )
+    // Parse co-authors from commit message trailers
+    const coAuthors = parseCoAuthors(commitData.message).map(
+      (coAuthor): GitAuthor => {
+        // Bots render as a single icon; no profile link needed
+        if (coAuthor.isBot) return { username: coAuthor.name, isBot: true }
+        // No resolvable GitHub login (e.g. "Jane Doe <jane@example.com>"): show the name unlinked
+        if (!coAuthor.username) {
+          return { username: coAuthor.name, isBot: false }
+        }
+        return { ...toAuthor(coAuthor.username), isBot: false }
+      },
+    )
 
-      // Parse co-authors from commit message trailers
-      const coAuthors = parseCoAuthors(commitData.message)
-      const coAuthorDetails = await Promise.all(
-        coAuthors.map(async (coAuthor): Promise<GitAuthor> => {
-          // Bots render as a single icon; no profile lookup needed
-          if (coAuthor.isBot) return { username: coAuthor.name, isBot: true }
-          // No resolvable GitHub login (e.g. "Jane Doe <jane@example.com>"): show the name unlinked
-          if (!coAuthor.username) {
-            return { username: coAuthor.name, isBot: false }
-          }
-          return getAuthorDetails(coAuthor.name, coAuthor.username, false)
-        }),
-      )
-
-      // Combine primary author and co-authors
-      const allAuthors = [primaryAuthor, ...coAuthorDetails]
-
-      return {
-        repo: repo,
-        sha,
-        date: date,
-        authors: allAuthors,
-        message: commitData.message,
-        url: html_url,
-      } as GitCommit
-    }),
-  )
-
-  return items
+    return {
+      repo: repo,
+      sha,
+      date: date,
+      authors: [primaryAuthor, ...coAuthors],
+      message: commitData.message,
+      url: html_url,
+    } as GitCommit
+  })
 }
 
 type listContributors =

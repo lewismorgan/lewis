@@ -36,7 +36,13 @@ export async function Markdown({
 
       if (target === null) return <span>{children}</span>
       if (target.startsWith('#')) return <a href={target}>{children}</a>
-      if (target.startsWith('/')) return <Link href={target}>{children}</Link>
+      if (target.startsWith('/')) {
+        return (
+          <Link href={target} prefetch={true}>
+            {children}
+          </Link>
+        )
+      }
       return (
         <ExternalLink href={target} rel="noopener noreferrer">
           {children}

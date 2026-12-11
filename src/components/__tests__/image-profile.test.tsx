@@ -66,16 +66,6 @@ describe('ImageProfile Component', () => {
     expect(imageContainer?.className).toContain('rounded-full')
     expect(imageContainer?.className).toContain('border-2')
     expect(imageContainer?.className).toContain('shadow-2xl')
-    expect(imageContainer?.className).toContain('h-[128]')
-    expect(imageContainer?.className).toContain('w-[128]')
-  })
-
-  it('applies responsive classes for larger screens', () => {
-    const { container } = render(<ImageProfile {...defaultProps} />)
-
-    const imageContainer = container.querySelector('div')
-    expect(imageContainer?.className).toContain('lg:h-[296]')
-    expect(imageContainer?.className).toContain('lg:w-[296]')
   })
 
   it('renders with different avatar URLs', () => {

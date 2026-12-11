@@ -7,8 +7,16 @@ type Props = {
 
 export const ImageProfile = ({ avatarUrl, name }: Props) => {
   return (
-    <div className="border-foreground block h-[128] w-[128] shrink overflow-clip rounded-full border-2 shadow-2xl lg:h-[296] lg:w-[296]">
-      <Image className="" width={296} height={296} src={avatarUrl} alt={name} />
+    <div className="border-foreground block size-32 shrink overflow-clip rounded-full border-2 shadow-2xl lg:size-74">
+      <Image
+        width={296}
+        height={296}
+        sizes="(min-width: 1024px) 296px, 128px"
+        preload
+        fetchPriority="high"
+        src={avatarUrl}
+        alt={name}
+      />
     </div>
   )
 }

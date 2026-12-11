@@ -15,7 +15,10 @@ const commitResponse = (message: string) => ({
     {
       sha: 'e3c9d69aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
       html_url: 'https://github.com/lewismorgan/lewis/commit/e3c9d69',
-      author: { login: 'lewismorgan' },
+      author: {
+        login: 'lewismorgan',
+        html_url: 'https://github.com/lewismorgan',
+      },
       commit: {
         message,
         author: {
@@ -29,28 +32,13 @@ const commitResponse = (message: string) => ({
 })
 
 const mockGitHub = (message: string): void => {
-  request.mockImplementation(
-    async (route: string, params: Record<string, string>) => {
-      if (route === 'GET /repos/{owner}/{repo}/commits') {
-        return commitResponse(message)
-      }
-      if (route === 'GET /users/{username}') {
-        return {
-          data: {
-            login: params.username,
-            html_url: `https://github.com/${params.username}`,
-          },
-        }
-      }
-      throw new Error(`Unexpected route ${route}`)
-    },
-  )
+  request.mockImplementation(async (route: string) => {
+    if (route === 'GET /repos/{owner}/{repo}/commits') {
+      return commitResponse(message)
+    }
+    throw new Error(`Unexpected route ${route}`)
+  })
 }
-
-const userLookups = (): string[] =>
-  request.mock.calls
-    .filter(([route]) => route === 'GET /users/{username}')
-    .map(([, params]) => (params as { username: string }).username)
 
 describe('getRepoCommit co-authors', () => {
   beforeEach(() => {
@@ -59,7 +47,7 @@ describe('getRepoCommit co-authors', () => {
 
   // Regression: a squash-merged Claude Code commit rendered "+ Claude Opus 5.5"
   // linked to https://github.com/Claude Opus 5.5 after a failed user lookup.
-  it('shows an AI agent co-author as a bot with no profile link or lookup', async () => {
+  it('shows an AI agent co-author as a bot with no profile link', async () => {
     mockGitHub(
       'chore: setup (#119)\n\n- body\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>',
     )
@@ -74,7 +62,8 @@ describe('getRepoCommit co-authors', () => {
       },
       { username: 'Claude Opus 5.5', isBot: true },
     ])
-    expect(userLookups()).toEqual(['lewismorgan'])
+    // Authors come from the commit itself, with no user lookups
+    expect(request).toHaveBeenCalledTimes(1)
   })
 
   it('never builds a profile URL for a co-author without a GitHub login', async () => {
@@ -83,7 +72,6 @@ describe('getRepoCommit co-authors', () => {
     const [commit] = await getRepoCommit({ repo: 'lewis', count: 1 })
 
     expect(commit?.authors[1]).toEqual({ username: 'Jane Doe', isBot: false })
-    expect(userLookups()).toEqual(['lewismorgan'])
     for (const author of commit?.authors ?? []) {
       expect(author.profileUrl ?? '').not.toMatch(/\s/)
     }

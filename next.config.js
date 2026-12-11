@@ -18,6 +18,30 @@ const config = {
   experimental: {
     agentUpgrade: false,
   },
+  // The slow mode toggle reads the query string, so direct visits need it
+  async redirects() {
+    return [
+      {
+        source: '/slow-mode',
+        destination: '/?slowmode=true',
+        permanent: false,
+      },
+    ]
+  },
+  // Keeps `/` fully static: only slow mode needs a render per request
+  async rewrites() {
+    return {
+      beforeFiles: [
+        {
+          source: '/',
+          has: [{ type: 'query', key: 'slowmode', value: 'true' }],
+          destination: '/slow-mode',
+        },
+      ],
+      afterFiles: [],
+      fallback: [],
+    }
+  },
   images: {
     remotePatterns: [
       {

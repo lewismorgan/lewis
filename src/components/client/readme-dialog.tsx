@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 
 import { FileText } from 'lucide-react'
 
@@ -33,10 +33,13 @@ export function ReadmeDialog({
   const [isLoading, setIsLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
+  // Set while a request is in flight and once it has succeeded, so hover, focus
+  // and open share one request and reopening stays instant
+  const requested = useRef(false)
+
   const fetchReadme = async () => {
-    // Already loaded: reopening stays instant, even in slow mode, like the
-    // rest of the page once its data has arrived
-    if (content) return
+    if (requested.current) return
+    requested.current = true
 
     setIsLoading(true)
     setError(null)
@@ -49,6 +52,8 @@ export function ReadmeDialog({
       if (!response.ok) {
         // Handle 404 (no README) differently from other errors
         if (response.status === 404) {
+          // GitHub errors also come back as 404, so try again next time
+          requested.current = false
           setError(
             "It doesn't seem like this project has a README. I must really be slacking.",
           )
@@ -60,10 +65,19 @@ export function ReadmeDialog({
 
       setContent(data.content)
     } catch (err) {
+      // Try again next time
+      requested.current = false
       setError(err instanceof Error ? err.message : 'An error occurred')
     } finally {
       setIsLoading(false)
     }
+  }
+
+  // Start loading as soon as the user shows interest. Slow mode waits for the
+  // click so that its loading state can be seen.
+  const prefetchReadme = () => {
+    // After a failure, only opening the dialog retries
+    if (!slowMode && !error) void fetchReadme()
   }
 
   const handleOpenChange = (open: boolean) => {
@@ -81,6 +95,8 @@ export function ReadmeDialog({
           size="icon"
           className="h-8 w-8 hover:cursor-pointer"
           aria-label={`View README for ${repoName}`}
+          onPointerEnter={prefetchReadme}
+          onFocus={prefetchReadme}
         >
           <FileText className="h-4 w-4" />
         </Button>

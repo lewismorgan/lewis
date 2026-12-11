@@ -163,6 +163,20 @@ test.describe('Repository Section', () => {
     await expect(slowModeToggle).toHaveAttribute('aria-checked', 'true')
   })
 
+  test('should redirect /slow-mode so slow mode can be turned off', async ({
+    page,
+  }) => {
+    await page.goto('/slow-mode')
+    await expect(page).toHaveURL(/\/\?slowmode=true$/)
+
+    const toggle = page.getByRole('switch', { name: 'Slow Mode', exact: true })
+    await expect(toggle).toHaveAttribute('aria-checked', 'true')
+
+    await toggle.click()
+    await expect(page).toHaveURL(/\/\?slowmode=false$/)
+    await expect(toggle).toHaveAttribute('aria-checked', 'false')
+  })
+
   test('should summon repositories more slowly in slow mode', async ({
     page,
   }) => {

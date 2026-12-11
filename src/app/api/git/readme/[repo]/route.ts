@@ -18,9 +18,24 @@ export async function GET(
   const slowMode = request.nextUrl.searchParams.get('slowmode') === 'true'
   const readme = await getReadme(repo, slowMode)
 
+  // Lets the CDN answer repeat requests. Slow mode has to reach the function.
+  const cacheControl = (value: string) => ({
+    'Cache-Control': slowMode ? 'no-store' : value,
+  })
+
   if (!readme) {
-    return Response.json({ error: 'README not found' }, { status: 404 })
+    return Response.json(
+      { error: 'README not found' },
+      { status: 404, headers: cacheControl('public, s-maxage=300') },
+    )
   }
 
-  return Response.json({ content: readme })
+  return Response.json(
+    { content: readme },
+    {
+      headers: cacheControl(
+        'public, s-maxage=3600, stale-while-revalidate=86400',
+      ),
+    },
+  )
 }

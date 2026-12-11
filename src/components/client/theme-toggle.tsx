@@ -1,35 +1,27 @@
 'use client'
 
-import { useEffect, useState } from 'react'
-
 import { useTheme } from 'next-themes'
 
 import { Button } from '../ui/button'
 
 export const ThemeToggle = () => {
-  const [mounted, setMounted] = useState(false)
-  const { theme, setTheme } = useTheme()
+  const { resolvedTheme, setTheme } = useTheme()
 
-  // useEffect only runs on the client, so now we can safely show the UI
-  useEffect(() => {
-    // Hydration gate to avoid theme flash; safe to set once after mount
-    setMounted(true)
-  }, [])
-
-  if (!mounted) {
-    // Only enable this button for use when client has fully loaded
-    return null
-  }
-
-  const isDark = theme === 'dark' || theme === undefined
+  // The server doesn't know the theme, so CSS picks the icon. next-themes sets
+  // the `dark` class before first paint.
   return (
     <Button
       aria-label="Toggle Theme"
       variant={'outline'}
       className="bg-transparent p-3 backdrop-blur-xs focus:outline-hidden"
-      onClick={() => setTheme(isDark ? 'light' : 'dark')}
+      onClick={() => setTheme(resolvedTheme === 'light' ? 'dark' : 'light')}
     >
-      {isDark ? <LightSide /> : <DarkSide />}
+      <span className="hidden dark:block">
+        <LightSide />
+      </span>
+      <span className="block dark:hidden">
+        <DarkSide />
+      </span>
     </Button>
   )
 }
