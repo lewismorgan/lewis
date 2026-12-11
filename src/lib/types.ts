@@ -51,3 +51,22 @@ export type ProgrammingLanguage =
   | 'Visual Basic'
   | 'Makefile'
   | 'Unhandled'
+
+export type ShowcaseFrontmatter = {
+  name?: string
+  description?: string
+  'argument-hint'?: string
+  tools?: string[]
+  model?: string
+}
+
+export type ShowcaseDoc = {
+  /** Path relative to `showcase/` */
+  file: string
+  slug: string[]
+  title: string
+  description: string
+  frontmatter: ShowcaseFrontmatter
+  /** Markdown without the frontmatter */
+  body: string
+}

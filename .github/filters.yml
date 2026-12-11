@@ -2,9 +2,9 @@
 # Unknown/new paths count as app changes, so tests run unless a path is explicitly excluded here.
 app:
   - '**'
-  - '!**.md'
+  # Root docs only: markdown under showcase/ is rendered on the site
+  - '!*.md'
   - '!docs/**'
-  - '!showcase/**'
   - '!LICENSE'
   - '!.gitattributes'
   - '!.github/**'
