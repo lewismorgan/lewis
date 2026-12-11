@@ -29,7 +29,7 @@ Single-page Next.js (App Router) site deployed on Vercel at lewismorgan.dev. The
 ## Architecture
 
 - `src/app/page.tsx` — the whole site; async server component, prerendered with Cache Components; anything reading `searchParams` sits behind `<Suspense>`, as low in the tree as possible so loading states stay in the static shell. `layout.tsx` wires fonts, `ThemeProvider` (next-themes), Vercel Analytics, footer.
-- `src/app/showcase/` — renders the markdown under `showcase/` at `/showcase`, one prerendered page per `.md` file (`src/server/showcase.ts` reads them, `src/lib/showcase-paths.ts` maps files and links to routes). That folder is deployed content, so don't exclude it in the CI filter.
+- `src/app/showcase/` — renders the markdown under `showcase/` at `/showcase`, one prerendered page per `.md` file (`src/server/showcase.ts` reads them, `src/lib/showcase-paths.ts` maps files and links to routes). That folder is deployed content, so don't exclude it in the CI filter. `src/proxy.ts` gives unknown showcase URLs a real 404 status.
 - `src/server/` — GitHub data. `octokit.ts` = raw GitHub API calls only; `index.ts` = shaping, caching (`use cache` + `cacheLife`; `use cache: remote` for request-time data), repo blacklist, slow-mode delays.
 - `src/app/api/git/*` — route handlers used by client components (repo list, README dialog).
 - `src/components/server/` server-only, `src/components/client/` `'use client'` only, `src/components/` shared, `src/components/ui/` shadcn primitives (generated; lint-ignored; don't hand-edit or add other UI libraries).

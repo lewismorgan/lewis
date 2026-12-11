@@ -46,8 +46,9 @@ test.describe('Showcase', () => {
   })
 
   test('shows the not-found page for an unknown document', async ({ page }) => {
-    await page.goto('/showcase/nope')
+    const response = await page.goto('/showcase/nope')
 
+    expect(response?.status()).toBe(404)
     await expect(
       page.getByText("The page you're looking for doesn't exist."),
     ).toBeVisible()
