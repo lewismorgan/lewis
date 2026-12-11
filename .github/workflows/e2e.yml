@@ -196,7 +196,7 @@ jobs:
           name: e2e-report
           path: e2e-report
 
-      - name: Open, update, or close the e2e-prod issue
+      - name: Open or update the e2e-prod issue
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
