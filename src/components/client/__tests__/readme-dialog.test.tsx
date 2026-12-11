@@ -90,7 +90,7 @@ describe('ReadmeDialog Component', () => {
 
   it('should display custom message when README is not found (404)', async () => {
     const user = userEvent.setup()
-    ;(global.fetch as ReturnType<typeof vi.fn>).mockResolvedValueOnce({
+    ;(global.fetch as ReturnType<typeof vi.fn>).mockResolvedValue({
       ok: false,
       status: 404,
       json: async () => ({ error: 'README not found' }),
@@ -197,6 +197,32 @@ describe('ReadmeDialog Component', () => {
     )
 
     expect(global.fetch).not.toHaveBeenCalled()
+  })
+
+  it('should retry on reopening after a 404', async () => {
+    const user = userEvent.setup()
+    ;(global.fetch as ReturnType<typeof vi.fn>).mockResolvedValue({
+      ok: false,
+      status: 404,
+      json: async () => ({ error: 'README not found' }),
+    })
+
+    render(<ReadmeDialog repoName="test-repo" />)
+
+    const button = screen.getByRole('button', {
+      name: /View README for test-repo/i,
+    })
+    await user.click(button)
+    expect(await screen.findByText(/doesn't seem like/i)).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: /close/i }))
+    ;(global.fetch as ReturnType<typeof vi.fn>).mockResolvedValue({
+      ok: true,
+      json: async () => ({ content: '# Recovered' }),
+    })
+    await user.click(button)
+
+    expect(await screen.findByText('# Recovered')).toBeInTheDocument()
   })
 
   it('should handle network errors gracefully', async () => {

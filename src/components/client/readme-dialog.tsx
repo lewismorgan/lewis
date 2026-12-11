@@ -33,8 +33,8 @@ export function ReadmeDialog({
   const [isLoading, setIsLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
-  // Set while a request is in flight and once it has a final answer, so hover,
-  // focus and open share one request and reopening stays instant
+  // Set while a request is in flight and once it has succeeded, so hover, focus
+  // and open share one request and reopening stays instant
   const requested = useRef(false)
 
   const fetchReadme = async () => {
@@ -52,6 +52,8 @@ export function ReadmeDialog({
       if (!response.ok) {
         // Handle 404 (no README) differently from other errors
         if (response.status === 404) {
+          // GitHub errors also come back as 404, so try again next time
+          requested.current = false
           setError(
             "It doesn't seem like this project has a README. I must really be slacking.",
           )
