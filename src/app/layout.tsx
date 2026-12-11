@@ -36,7 +36,7 @@ export const metadata: Metadata = {
     'Portfolio',
     'GitHub',
   ],
-  authors: [{ name: 'Lewis Morgan', url: 'https://lewismorgan.dev' }],
+  authors: [{ name: 'Lewis Morgan', url: SITE_URL }],
   creator: 'Lewis Morgan',
   publisher: 'Lewis Morgan',
   formatDetection: {

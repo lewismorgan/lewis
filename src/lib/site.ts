@@ -1,2 +1,2 @@
-/** The canonical origin: the apex domain redirects here */
-export const SITE_URL = 'https://www.lewismorgan.dev'
+/** The canonical origin: `www` redirects here */
+export const SITE_URL = 'https://lewismorgan.dev'
