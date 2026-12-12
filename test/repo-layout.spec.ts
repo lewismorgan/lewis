@@ -52,6 +52,49 @@ test.describe('Repository card layout', () => {
     })
   }
 
+  // Four and five cards give every kind of partial row. The count is set in the
+  // page so the test doesn't depend on how many repositories are live.
+  for (const { name, width, height } of viewports) {
+    for (const count of [4, 5]) {
+      test(`centers the last row of ${count} cards on ${name}`, async ({
+        page,
+      }) => {
+        await page.setViewportSize({ width, height })
+        await page.goto('/')
+
+        await expect(getVisibleByTestId(page, 'git-card').first()).toBeVisible()
+        await expect(getVisibleByTestId(page, 'git-card-skeleton')).toHaveCount(
+          0,
+        )
+
+        const { leftSpace, rightSpace } = await getVisibleByTestId(
+          page,
+          'repo-grid',
+        ).evaluate((grid, total) => {
+          const first = grid.querySelector('[data-testid="git-card"]')!
+          const cards = Array.from({ length: total }, () =>
+            first.cloneNode(true),
+          ) as Element[]
+          grid.replaceChildren(...cards)
+          // React leaves a <template> beside a skeleton while a card streams in,
+          // which must not count towards a card's position
+          cards.at(-1)!.before(document.createElement('template'))
+
+          const rects = cards.map(card => card.getBoundingClientRect())
+          const lastTop = rects.at(-1)!.top
+          const lastRow = rects.filter(rect => rect.top === lastTop)
+          const bounds = grid.getBoundingClientRect()
+          return {
+            leftSpace: lastRow[0]!.left - bounds.left,
+            rightSpace: bounds.right - lastRow.at(-1)!.right,
+          }
+        }, count)
+
+        expect(Math.abs(leftSpace - rightSpace)).toBeLessThanOrEqual(2)
+      })
+    }
+  }
+
   test('loading text spans the whole grid in slow mode', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 })
     await page.goto('/?slowmode=true', { waitUntil: 'commit' })

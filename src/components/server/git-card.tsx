@@ -65,6 +65,7 @@ export const GitCardSkeleton = () => {
     <Skeleton
       className="h-full min-h-48 w-full p-3 shadow-md"
       data-testid="git-card-skeleton"
+      data-repo-card
     />
   )
 }
@@ -82,6 +83,7 @@ export const GitCard = async ({
     <Card
       className="flex h-full w-full flex-col p-3 shadow-md"
       data-testid={`git-card`}
+      data-repo-card
     >
       <CardTitle
         className="flex items-center justify-between p-2 font-mono font-thin tracking-tighter"
