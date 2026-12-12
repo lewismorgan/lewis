@@ -65,6 +65,8 @@ describe('LanguageBadges Component', () => {
       'Objective-C',
       'Visual Basic',
       'Makefile',
+      'Lua',
+      'Go Template',
       'Unhandled',
     ]
 
