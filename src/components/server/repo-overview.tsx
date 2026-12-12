@@ -44,7 +44,7 @@ export const RepositoryOverview = ({
 }) => {
   const repoLoadText = (
     <div
-      className="col-span-full my-auto flex w-full animate-pulse justify-center text-center align-middle font-mono font-light"
+      className="col-span-full! my-auto flex w-full animate-pulse justify-center text-center align-middle font-mono font-light"
       data-testid="repos-loading-text"
     >
       Summoning my repositories from the GitHub universe...
@@ -54,7 +54,7 @@ export const RepositoryOverview = ({
   // Each card is wrapped in a suspense because each card fetches its own data
   return (
     <div
-      className="grid w-full grid-cols-1 gap-4 md:grid-cols-2 md:gap-5 xl:grid-cols-3"
+      className="grid w-full grid-cols-1 gap-4 md:grid-cols-4 md:gap-5 xl:grid-cols-6 md:[&>*]:col-span-2 xl:[&>*:nth-child(3n+1):last-child]:col-start-3 xl:[&>*:nth-child(3n+1):nth-last-child(2)]:col-start-2 md:max-xl:[&>*:nth-child(odd):last-child]:col-start-2"
       data-testid="repo-grid"
     >
       <Suspense fallback={repoLoadText}>

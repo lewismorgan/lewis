@@ -8,12 +8,17 @@ const viewports = [
   { name: 'desktop', width: 1440, height: 900, columns: 3 },
 ]
 
-// Distinct left edges across all cards equals the number of grid columns
+// Distinct left edges in the first row equal the number of grid columns. Later
+// rows may be centered, so their left edges don't line up with the columns.
 const countColumns = async (page: Page): Promise<number> => {
-  const lefts = await getVisibleByTestId(page, 'git-card').evaluateAll(cards =>
-    cards.map(card => Math.round(card.getBoundingClientRect().left)),
+  const rects = await getVisibleByTestId(page, 'git-card').evaluateAll(cards =>
+    cards.map(card => {
+      const { left, top } = card.getBoundingClientRect()
+      return { left: Math.round(left), top: Math.round(top) }
+    }),
   )
-  return new Set(lefts).size
+  const firstTop = rects[0]!.top
+  return new Set(rects.filter(r => r.top === firstTop).map(r => r.left)).size
 }
 
 test.describe('Repository card layout', () => {
