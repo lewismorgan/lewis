@@ -50,6 +50,8 @@ export type ProgrammingLanguage =
   | 'Objective-C'
   | 'Visual Basic'
   | 'Makefile'
+  | 'Lua'
+  | 'Go Template'
   | 'Unhandled'
 
 export type ShowcaseFrontmatter = {

@@ -66,7 +66,6 @@ async function getCachedReadme(repo: string): Promise<string | null> {
 }
 
 const repoBlacklist = [
-  'dotfiles',
   'dotfiles-old',
   'HTML-Basics',
   'ISM4300_TechProj3B',

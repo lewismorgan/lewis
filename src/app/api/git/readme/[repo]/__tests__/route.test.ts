@@ -21,7 +21,11 @@ describe('GET /api/git/readme/[repo]', () => {
   beforeEach(() => {
     vi.useFakeTimers()
     getReadme.mockResolvedValue('# Hello')
-    getRepos.mockResolvedValue([{ name: 'lewis' }, { name: 'no-readme' }])
+    getRepos.mockResolvedValue([
+      { name: 'lewis' },
+      { name: 'no-readme' },
+      { name: 'dotfiles-old' },
+    ])
   })
 
   afterEach(() => {
@@ -59,7 +63,7 @@ describe('GET /api/git/readme/[repo]', () => {
     expect(getReadme).toHaveBeenCalledWith('lewis')
   })
 
-  it.each(['not-a-repo', 'dotfiles'])(
+  it.each(['not-a-repo', 'dotfiles-old'])(
     'returns a cacheable 404 for unlisted repo %s without fetching it',
     async repo => {
       const response = await callRoute(repo, '?slowmode=true')

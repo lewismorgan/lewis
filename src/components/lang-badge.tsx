@@ -26,6 +26,8 @@ export const LANGUAGE_TINTS: Record<ProgrammingLanguage, LanguageTint> = {
   Java: { h: 88 },
   JavaScript: { h: 102 },
   Makefile: { h: 128 },
+  'Go Template': { h: 115 },
+  Lua: { h: 190 },
   Shell: { h: 145 },
   'C#': { h: 170 },
   'Objective-C': { h: 205 },

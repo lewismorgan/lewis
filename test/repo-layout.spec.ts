@@ -8,12 +8,17 @@ const viewports = [
   { name: 'desktop', width: 1440, height: 900, columns: 3 },
 ]
 
-// Distinct left edges across all cards equals the number of grid columns
+// Distinct left edges in the first row equal the number of grid columns. Later
+// rows may be centered, so their left edges don't line up with the columns.
 const countColumns = async (page: Page): Promise<number> => {
-  const lefts = await getVisibleByTestId(page, 'git-card').evaluateAll(cards =>
-    cards.map(card => Math.round(card.getBoundingClientRect().left)),
+  const rects = await getVisibleByTestId(page, 'git-card').evaluateAll(cards =>
+    cards.map(card => {
+      const { left, top } = card.getBoundingClientRect()
+      return { left: Math.round(left), top: Math.round(top) }
+    }),
   )
-  return new Set(lefts).size
+  const firstTop = rects[0]!.top
+  return new Set(rects.filter(r => r.top === firstTop).map(r => r.left)).size
 }
 
 test.describe('Repository card layout', () => {
@@ -45,6 +50,49 @@ test.describe('Repository card layout', () => {
       expect(card).not.toBeNull()
       expect(card!.width).toBeGreaterThanOrEqual(expectedCardWidth - 2)
     })
+  }
+
+  // Four and five cards give every kind of partial row. The count is set in the
+  // page so the test doesn't depend on how many repositories are live.
+  for (const { name, width, height } of viewports) {
+    for (const count of [4, 5]) {
+      test(`centers the last row of ${count} cards on ${name}`, async ({
+        page,
+      }) => {
+        await page.setViewportSize({ width, height })
+        await page.goto('/')
+
+        await expect(getVisibleByTestId(page, 'git-card').first()).toBeVisible()
+        await expect(getVisibleByTestId(page, 'git-card-skeleton')).toHaveCount(
+          0,
+        )
+
+        const { leftSpace, rightSpace } = await getVisibleByTestId(
+          page,
+          'repo-grid',
+        ).evaluate((grid, total) => {
+          const first = grid.querySelector('[data-testid="git-card"]')!
+          const cards = Array.from({ length: total }, () =>
+            first.cloneNode(true),
+          ) as Element[]
+          grid.replaceChildren(...cards)
+          // React leaves a <template> beside a skeleton while a card streams in,
+          // which must not count towards a card's position
+          cards.at(-1)!.before(document.createElement('template'))
+
+          const rects = cards.map(card => card.getBoundingClientRect())
+          const lastTop = rects.at(-1)!.top
+          const lastRow = rects.filter(rect => rect.top === lastTop)
+          const bounds = grid.getBoundingClientRect()
+          return {
+            leftSpace: lastRow[0]!.left - bounds.left,
+            rightSpace: bounds.right - lastRow.at(-1)!.right,
+          }
+        }, count)
+
+        expect(Math.abs(leftSpace - rightSpace)).toBeLessThanOrEqual(2)
+      })
+    }
   }
 
   test('loading text spans the whole grid in slow mode', async ({ page }) => {
