@@ -7,7 +7,6 @@
       "Bash(pnpm lint:fix)",
       "Bash(pnpm type-check)",
       "Bash(pnpm format:check)",
-      "Bash(pnpm format:write)",
       "Bash(pnpm test)",
       "Bash(pnpm test *)",
       "Bash(pnpm test:coverage)",
