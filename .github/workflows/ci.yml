@@ -40,8 +40,6 @@ jobs:
         with:
           predicate-quantifier: 'some-with-excludes'
           filters: .github/filters.yml
-          base: ${{ github.base_ref }}
-          ref: ${{ github.head_ref }}
 
   # Lint, type-check, and unit tests run in parallel (no dependencies)
   lint:
@@ -60,6 +58,7 @@ jobs:
         with:
           runtime: node@${{ env.NODE_VERSION }}
           cache: true
+          save-cache: false # unit-tests saves it; parallel saves collide
           require-lockfile: true
 
       - name: Run ESLint and formatting checks
@@ -83,6 +82,7 @@ jobs:
         with:
           runtime: node@${{ env.NODE_VERSION }}
           cache: true
+          save-cache: false # unit-tests saves it; parallel saves collide
           require-lockfile: true
 
       - name: Check types with TypeScript
@@ -115,6 +115,12 @@ jobs:
         env:
           SKIP_ENV_VALIDATION: 'true'
         run: pnpm test:coverage
+
+      - name: Report coverage in job summary
+        if: always()
+        uses: davelosert/vitest-coverage-report-action@74c2d9210b4fc44c84d8213f61d7ec99837b7aa0 # v2.13.2
+        with:
+          comment-on: none
 
       - name: Upload test coverage report
         if: always()

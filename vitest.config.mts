@@ -21,7 +21,8 @@ export default defineConfig({
     ],
     coverage: {
       provider: 'v8',
-      reporter: ['text', 'json', 'html', 'clover'],
+      reporter: ['text', 'json', 'json-summary', 'html', 'clover'],
+      reportOnFailure: true,
       exclude: [
         'node_modules/',
         'src/__tests__/**',
