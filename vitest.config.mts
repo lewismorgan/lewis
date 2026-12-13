@@ -23,12 +23,15 @@ export default defineConfig({
       provider: 'v8',
       reporter: ['text', 'json', 'json-summary', 'html', 'clover'],
       reportOnFailure: true,
-      // A little under current coverage, so small refactors don't fail CI
+      // Count untested files as uncovered instead of leaving them out of the report
+      include: ['src/**/*.{ts,tsx}'],
+      // A little under current coverage, so small refactors don't fail CI.
+      // Raise as proxy.ts, showcase.ts and the repos route get unit tests.
       thresholds: {
-        statements: 95,
-        branches: 90,
-        functions: 95,
-        lines: 95,
+        statements: 85,
+        branches: 85,
+        functions: 75,
+        lines: 85,
       },
       exclude: [
         'node_modules/',
@@ -36,6 +39,10 @@ export default defineConfig({
         '**/*.test.{ts,tsx}',
         '**/__tests__/**',
         'src/components/ui/**', // shadcn components
+        // Covered by Playwright only: Vitest can't render async server components
+        'src/components/server/**',
+        'src/app/**/{page,layout,not-found}.tsx',
+        'src/app/{robots,sitemap}.ts',
         '*.config.*',
         'src/env.js',
       ],
