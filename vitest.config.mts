@@ -23,6 +23,13 @@ export default defineConfig({
       provider: 'v8',
       reporter: ['text', 'json', 'json-summary', 'html', 'clover'],
       reportOnFailure: true,
+      // A little under current coverage, so small refactors don't fail CI
+      thresholds: {
+        statements: 95,
+        branches: 90,
+        functions: 95,
+        lines: 95,
+      },
       exclude: [
         'node_modules/',
         'src/__tests__/**',
