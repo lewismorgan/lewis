@@ -109,4 +109,12 @@ describe('LanguageBadges Component', () => {
     expect(dot).not.toBeNull()
     expect(dot).toBeEmptyDOMElement()
   })
+
+  it('renders a language without a tint as a neutral pill', () => {
+    // GitHub can report languages that aren't in the list
+    render(<LanguageBadges languages={['Dockerfile' as ProgrammingLanguage]} />)
+
+    expect(badges()[0]).toHaveTextContent('Dockerfile')
+    expect(tintOf(badges()[0]!)).toEqual({ h: '0', c: '0' })
+  })
 })
