@@ -100,4 +100,31 @@ describe('TypingAnimation', () => {
 
     vi.useRealTimers()
   })
+
+  it.each([false, true])(
+    'completes once and stays empty for empty text (reverse=%s)',
+    async reverse => {
+      vi.useFakeTimers()
+      const onCompleted = vi.fn()
+
+      render(
+        <TypingAnimation
+          finalText=""
+          reverse={reverse}
+          onCompleted={onCompleted}
+        />,
+      )
+
+      // Further ticks find nothing left to type or delete
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(1000)
+      })
+
+      expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('')
+      expect(onCompleted).toHaveBeenCalledTimes(1)
+      expect(onCompleted).toHaveBeenCalledWith(reverse)
+
+      vi.useRealTimers()
+    },
+  )
 })

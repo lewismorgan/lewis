@@ -84,4 +84,15 @@ describe('GET /api/git/readme/[repo]', () => {
     expect(await response.json()).toEqual({ error: 'README not found' })
     expect(cacheLife).toHaveBeenCalledWith('minutes')
   })
+
+  it('returns 400 when no repository name is given', async () => {
+    const response = await callRoute('')
+
+    expect(response.status).toBe(400)
+    expect(await response.json()).toEqual({
+      error: 'Repository name is required',
+    })
+    expect(getRepos).not.toHaveBeenCalled()
+    expect(getReadme).not.toHaveBeenCalled()
+  })
 })
