@@ -1,13 +1,15 @@
 allowBuilds:
   unrs-resolver: true
 
-# eslint-config-next@16.4 supports ESLint 10, but these transitive plugins
-# haven't widened their peer ranges yet. Verified working under ESLint 10.
-peerDependencyRules:
-  allowedVersions:
-    eslint-plugin-import>eslint: '10'
-    eslint-plugin-jsx-a11y>eslint: '10'
-    eslint-plugin-react>eslint: '10'
+# @tailwindcss/typography pins postcss-selector-parser 6.0.10, which is affected
+# by GHSA-rj75-hqrm-r3gf. Drop once typography depends on 6.1.5 or later.
+overrides:
+  '@tailwindcss/typography>postcss-selector-parser': '^6.1.5'
+  # eslint-config-next@16.4 supports ESLint 10, but these transitive plugins
+  # haven't widened their peer ranges yet. Verified working under ESLint 10.
+  'eslint-plugin-import>eslint:peer': '^10'
+  'eslint-plugin-jsx-a11y>eslint:peer': '^10'
+  'eslint-plugin-react>eslint:peer': '^10'
 
 # GitHub's dependency graph only reads the first YAML document of pnpm-lock.yaml,
 # so pnpm 12's env (boot) document hid every app dependency from Dependabot alerts.
