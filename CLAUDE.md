@@ -10,14 +10,12 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 # lewis — personal landing page
 
-Single-page Next.js (App Router) site deployed on Vercel at lewismorgan.dev. The page pulls GitHub profile and repo data via Octokit. pnpm, Tailwind v4, shadcn/ui, Vitest + Playwright.
+Single-page Next.js (App Router) site deployed on Vercel at lewismorgan.dev. The page pulls GitHub profile and repo data via Octokit.
 
 ## Commands
 
-- `pnpm dev` — dev server (localhost:3000)
 - `pnpm check` — ESLint + `tsc --noEmit`. **`pnpm build` does NOT catch type errors** (`ignoreBuildErrors: true` in `next.config.js`), so always use `check`.
 - `pnpm lint:fix` — ESLint autofix incl. Prettier formatting and import sorting
-- `pnpm test` — Vitest unit tests; `pnpm test -- <path>` for one file
 - `pnpm test:e2e` — Playwright (starts `pnpm dev` itself; needs a real `GITHUB_TOKEN` in `.env`). Set `PLAYWRIGHT_BASE_URL` to test a deployed site instead (see `TESTING.md`)
 
 ## Before finishing a change
