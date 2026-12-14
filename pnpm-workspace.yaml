@@ -1,6 +1,11 @@
 allowBuilds:
   unrs-resolver: true
 
+# @tailwindcss/typography pins postcss-selector-parser 6.0.10, which is affected
+# by GHSA-rj75-hqrm-r3gf. Drop once typography depends on 6.1.5 or later.
+overrides:
+  '@tailwindcss/typography>postcss-selector-parser': '^6.1.5'
+
 # eslint-config-next@16.4 supports ESLint 10, but these transitive plugins
 # haven't widened their peer ranges yet. Verified working under ESLint 10.
 peerDependencyRules:
